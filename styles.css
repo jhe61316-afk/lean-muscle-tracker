@@ -257,6 +257,8 @@ html, body {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 18px 20px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .card-header {
@@ -1098,15 +1100,20 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .smart-input-row {
   display: grid;
   grid-template-columns: 148px 1fr;
   gap: 8px;
+  min-width: 0;
 }
 
 .smart-text-input {
+  width: 100%;
+  min-width: 0;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 9px;
@@ -1219,6 +1226,9 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .sr-head {
@@ -1226,17 +1236,33 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .sr-note {
   font-size: 12px;
   color: var(--text-muted);
+  word-break: break-word;
 }
 
 .sr-fields {
   display: grid;
   grid-template-columns: 1.6fr 1fr 0.9fr 0.8fr 0.8fr 0.8fr;
   gap: 8px;
+  min-width: 0;
+}
+
+.sr-fields .field,
+.metrics-form .field {
+  min-width: 0;
+}
+
+.sr-fields input,
+.metrics-form input,
+.select-input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .sr-actions {
@@ -1418,6 +1444,33 @@ html, body {
 
   .quick-food-grid { grid-template-columns: repeat(2, 1fr); }
   .qf-btn { padding: 11px 10px; }
+
+  .sr-fields {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .sr-target-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+  }
+  .sr-mult-group {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .sr-mult-group .mini-pill {
+    flex: 1;
+    text-align: center;
+    padding: 7px 10px;
+  }
+  .sr-actions {
+    width: 100%;
+  }
+  .sr-actions .primary-btn {
+    flex: 1;
+    white-space: nowrap;
+  }
 
   .water-row { gap: 8px; }
   .water-btns { width: 100%; }
