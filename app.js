@@ -2574,7 +2574,18 @@
         document.getElementById('efProtein').value = Math.round((Number(document.getElementById('efProtein').value) || 0) * m * 10) / 10;
         document.getElementById('efCarb').value = Math.round((Number(document.getElementById('efCarb').value) || 0) * m * 10) / 10;
         document.getElementById('efFat').value = Math.round((Number(document.getElementById('efFat').value) || 0) * m * 10) / 10;
-        showToast(`已按 ×${m} 缩放数值`);
+        // Visibly update the food name with the multiplier (e.g. "咖喱饭 ×2"), merging if already present
+        const nameEl = document.getElementById('efName');
+        const curName = nameEl.value.trim();
+        const prevMatch = curName.match(/\s*×\s*(\d+(?:\.\d+)?)$/);
+        if (prevMatch) {
+          const combined = Math.round(Number(prevMatch[1]) * m * 100) / 100;
+          const base = curName.slice(0, prevMatch.index).trim();
+          nameEl.value = combined === 1 ? base : `${base} ×${combined}`;
+        } else if (m !== 1) {
+          nameEl.value = `${curName} ×${m}`;
+        }
+        showToast(`已按 ×${m} 换算并标记：${nameEl.value}`);
       });
     });
     document.getElementById('efSaveBtn').addEventListener('click', () => {
