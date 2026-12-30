@@ -312,10 +312,51 @@
   };
 
   const MEAL_SLOTS = [
-    { id: 'meal1', title: '第一餐（早餐）', target: '目标：45–50 g 蛋白 · ~550 kcal' },
-    { id: 'snack', title: '下午加餐（30 秒补给）', target: '目标：30–35 g 蛋白 · ~250–300 kcal' },
-    { id: 'meal2', title: '第二餐（晚餐）', target: '目标：60–70 g 蛋白 · ~900–1000 kcal' },
-    { id: 'extra', title: '应酬 / 额外补充', target: '酒水、聚餐或额外加餐记这里' }
+    {
+      id: 'meal1',
+      title: '第一餐（早餐）',
+      target: '目标：45–50 g 蛋白 · ~550 kcal',
+      quick: [
+        { label: '+ 水煮蛋', food: { name: '水煮全蛋 1个', cal: 72, protein: 6.3, carb: 0.5, fat: 4.8 } },
+        { label: '+ 希腊酸奶', food: { name: '无糖希腊酸奶 200g', cal: 140, protein: 18, carb: 8, fat: 4 } },
+        { label: '+ 普通酸奶', food: { name: '普通风味酸奶 150g', cal: 135, protein: 4.5, carb: 19, fat: 4 } },
+        { label: '+ Nutri-Brex 3块', food: { name: 'Nutri-Brex 3块 (45g)', cal: 160, protein: 5.5, carb: 30, fat: 0.6 } },
+        { label: '+ 蛋白粉1勺', food: { name: '乳清蛋白粉 1勺', cal: 120, protein: 24, carb: 2, fat: 1.5 } }
+      ]
+    },
+    {
+      id: 'snack',
+      title: '下午加餐（30 秒补给）',
+      target: '目标：30–35 g 蛋白 · ~250–300 kcal',
+      quick: [
+        { label: '+ 蛋白粉1勺', food: { name: '乳清蛋白粉 1勺', cal: 120, protein: 24, carb: 2, fat: 1.5 } },
+        { label: '+ 希腊酸奶', food: { name: '无糖希腊酸奶 200g', cal: 140, protein: 18, carb: 8, fat: 4 } },
+        { label: '+ 水果1个', food: { name: '水果1个(苹果/橙子)', cal: 85, protein: 0.5, carb: 22, fat: 0.3 } },
+        { label: '+ 坚果15g', food: { name: '坚果一小把 15g', cal: 95, protein: 3, carb: 3, fat: 8.5 } }
+      ]
+    },
+    {
+      id: 'meal2',
+      title: '第二餐（晚餐）',
+      target: '目标：60–70 g 蛋白 · ~900–1000 kcal',
+      quick: [
+        { label: '+ 鸡胸200g', food: { name: '鸡胸肉 200g(熟)', cal: 330, protein: 62, carb: 0, fat: 7 } },
+        { label: '+ 瘦牛肉200g', food: { name: '瘦牛肉 200g(熟)', cal: 360, protein: 54, carb: 0, fat: 15 } },
+        { label: '+ 虾/鱼250g', food: { name: '虾仁/鱼肉 250g(熟)', cal: 270, protein: 55, carb: 1, fat: 4 } },
+        { label: '+ 米饭1碗', food: { name: '米饭 1碗(150g熟)', cal: 175, protein: 4, carb: 39, fat: 0.5 } },
+        { label: '+ 蔬菜1盘', food: { name: '炒蔬菜一大盘(少油)', cal: 110, protein: 4, carb: 10, fat: 6 } }
+      ]
+    },
+    {
+      id: 'extra',
+      title: '应酬 / 额外补充',
+      target: '酒水、聚餐或额外加餐记这里',
+      quick: [
+        { label: '+ 蛋白粉1勺', food: { name: '乳清蛋白粉 1勺', cal: 120, protein: 24, carb: 2, fat: 1.5 } },
+        { label: '+ 干红/威士忌', food: { name: '干红/威士忌 1杯', cal: 120, protein: 0, carb: 3, fat: 0, alcohol: 1 } },
+        { label: '+ 啤酒500ml', food: { name: '啤酒 500ml (1听/瓶)', cal: 215, protein: 2, carb: 18, fat: 0, alcohol: 1 } }
+      ]
+    }
   ];
 
   const QUICK_FOODS = [
@@ -1460,9 +1501,25 @@
                 `).join('')
             }
           </div>
+          <div class="meal-quick-row">
+            ${(slot.quick || []).map((q, qi) => `
+              <button type="button" class="meal-qchip" data-slot="${slot.id}" data-qi="${qi}">${q.label}</button>
+            `).join('')}
+          </div>
         </div>
       `;
     }).join('');
+
+    slotsEl.querySelectorAll('.meal-qchip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const slot = MEAL_SLOTS.find(s => s.id === btn.dataset.slot);
+        const q = slot?.quick?.[Number(btn.dataset.qi)];
+        if (q) {
+          addFood(slot.id, { ...q.food });
+          showToast(`已添加「${q.food.name}」到${slot.title}`);
+        }
+      });
+    });
 
     slotsEl.querySelectorAll('.food-entry').forEach(row => {
       row.addEventListener('click', e => {
