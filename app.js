@@ -1041,9 +1041,21 @@
     document.getElementById('heroSubtitle').textContent =
       `${ws.workout.label} · 热量目标 ${t.cal} kcal · 蛋白目标 ${t.protein} g${ws.burnedKcal > 0 ? ` · 训练已耗 ≈ ${ws.burnedKcal} kcal` : ''}`;
 
-    // Ring
-    const circ = 2 * Math.PI * 42;
-    document.getElementById('overallRing').style.strokeDashoffset = circ * (1 - pct / 100);
+    // Apple Fitness+ Tri-Rings: Outer=Train, Middle=Protein, Inner=Water+Steps
+    const trainRatio = Math.min(1, ws.totalSets ? ws.doneSets / ws.totalSets : 1);
+    const protRatio = Math.min(1, n.protein / Math.max(1, t.protein));
+    const waterR = Math.min(1, (day.water || 0) / Math.max(1, t.water));
+    const stepsR = Math.min(1, (Number(day.steps) || 0) / Math.max(1, t.steps));
+    const actRatio = day.steps !== '' ? (waterR * 0.5 + stepsR * 0.5) : waterR;
+
+    const rTrain = document.getElementById('ringTrain');
+    const rProt = document.getElementById('ringProtein');
+    const rAct = document.getElementById('ringActivity');
+    if (rTrain) rTrain.style.strokeDashoffset = (2 * Math.PI * 50) * (1 - trainRatio);
+    if (rProt) rProt.style.strokeDashoffset = (2 * Math.PI * 38) * (1 - protRatio);
+    if (rAct) rAct.style.strokeDashoffset = (2 * Math.PI * 26) * (1 - actRatio);
+    const oldRing = document.getElementById('overallRing');
+    if (oldRing) oldRing.style.strokeDashoffset = (2 * Math.PI * 42) * (1 - pct / 100);
     document.getElementById('overallPct').textContent = `${pct}%`;
 
     const checkinBtn = document.getElementById('dailyCheckinBtn');
@@ -2709,6 +2721,122 @@
     const totalCheckins = entries.filter(ds => store.days[ds].checkedIn).length;
     document.getElementById('progTotalCheckins').textContent = totalCheckins;
 
+    // --- MacroFactor-style Adaptive TDEE ---
+    const tdeeValEl = document.getElementById('tdeeValue');
+    if (tdeeValEl) {
+      const paired = entries.filter(ds => {
+        const d = store.days[ds];
+        return d && d.weight !== '' && d.weight != null && calcNutrition(d).cal >= 800;
+      });
+      const badge = document.getElementById('tdeeBadge');
+      const note = document.getElementById('tdeeNote');
+      const stTrain = document.getElementById('tdeeSuggestTrain');
+      const stRest = document.getElementById('tdeeSuggestRest');
+
+      if (paired.length >= 5) {
+        const recent = paired.slice(-21);
+        const firstW = Number(store.days[recent[0]].weight);
+        const lastW = Number(store.days[recent[recent.length - 1]].weight);
+        const avgCal = recent.reduce((s, ds) => s + calcNutrition(store.days[ds]).cal, 0) / recent.length;
+        const d1 = new Date(recent[0]);
+        const d2 = new Date(recent[recent.length - 1]);
+        const spanDays = Math.max(3, Math.round((d2 - d1) / 86400000));
+        const deltaKg = lastW - firstW;
+        // 1kg body tissue ~= 7700 kcal; clamp to plausible human range
+        const rawTdee = avgCal - (deltaKg * 7700) / spanDays;
+        const estTdee = Math.round(Math.max(1900, Math.min(3400, rawTdee)));
+        const sugTrain = Math.round((estTdee - 420) / 10) * 10;
+        const sugRest = Math.round((estTdee - 620) / 10) * 10;
+        tdeeValEl.innerHTML = `${estTdee} <small>kcal</small>`;
+        stTrain.innerHTML = `${sugTrain} <small>kcal</small>`;
+        stRest.innerHTML = `${sugRest} <small>kcal</small>`;
+        badge.textContent = '已动态校准';
+        badge.className = 'badge green';
+        note.textContent = `基于最近 ${recent.length} 条记录（${spanDays} 天体重变化 ${deltaKg > 0 ? '+' : ''}${deltaKg.toFixed(1)} kg · 日均摄入 ${Math.round(avgCal)} kcal）自动推算。`;
+      } else {
+        tdeeValEl.innerHTML = `2480 <small>kcal</small>`;
+        stTrain.innerHTML = `${store.settings.calTrain} <small>kcal</small>`;
+        stRest.innerHTML = `${store.settings.calRest} <small>kcal</small>`;
+        badge.textContent = `还差 ${5 - paired.length} 天`;
+        badge.className = 'badge subtle';
+        note.textContent = `按 190cm / 82kg / 40岁公式估算。再记录 ${5 - paired.length} 天「晨起体重 + 当日饮食 ≥ 800 kcal」，即可自动开启动态代谢校准！`;
+      }
+    }
+
+    // --- Hevy-style Weekly Muscle Volume (last 7 days) ---
+    const mvBox = document.getElementById('muscleVolumeBox');
+    if (mvBox) {
+      const buckets = {
+        back: { label: '背部 / 拉力', sets: 0, target: 14 },
+        chest: { label: '胸部 / 推力', sets: 0, target: 12 },
+        shoulder: { label: '肩部（撑宽）', sets: 0, target: 8 },
+        legs: { label: '腿臀', sets: 0, target: 12 },
+        core: { label: '核心 / 腹肌', sets: 0, target: 10 },
+        climb: { label: '攀岩握力 / 静挂', sets: 0, target: 6 }
+      };
+      for (let i = -6; i <= 0; i++) {
+        const ds = shiftDate(currentDate, i);
+        const d = store.days[ds];
+        if (!d || !d.sets) continue;
+        Object.entries(d.sets).forEach(([exId, sets]) => {
+          const done = (sets || []).filter(s => s && s.done).length;
+          if (!done) return;
+          if (/pullup|pulldown|row|引体|下拉|划船|climb/.test(exId)) buckets.back.sets += done;
+          if (/towel|dead_hang|farmers|cl_/.test(exId)) buckets.climb.sets += done;
+          if (/pushup|chest|bench|fly|dip|triceps/.test(exId)) buckets.chest.sets += done;
+          if (/pike|ohp|lat_raise|face_pull/.test(exId)) buckets.shoulder.sets += done;
+          if (/squat|bulgarian|lunge|rdl|glute|leg_|calf|wall_sit|swing/.test(exId)) buckets.legs.sets += done;
+          if (/hanging_leg|hang_leg|crunch|ab_wheel|plank|hollow|bear_crawl/.test(exId)) buckets.core.sets += done;
+        });
+      }
+      mvBox.innerHTML = Object.values(buckets).map(b => {
+        const pct = Math.min(100, Math.round((b.sets / b.target) * 100));
+        return `
+          <div class="mv-row">
+            <div class="mv-head"><strong>${b.label}</strong><span>${b.sets} / ${b.target} 组</span></div>
+            <div class="mv-bar"><div class="mv-fill" style="width:${pct}%;"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- Hevy-style Personal Records (PRs) ---
+    const prGrid = document.getElementById('prGrid');
+    if (prGrid) {
+      const prMap = {};
+      entries.forEach(ds => {
+        const d = store.days[ds];
+        if (!d || !d.sets) return;
+        Object.entries(d.sets).forEach(([exId, sets]) => {
+          (sets || []).forEach(s => {
+            if (!s || !s.done) return;
+            const wRaw = String(s.weight || '');
+            const rRaw = String(s.reps || '');
+            const wNum = wRaw.startsWith('+') ? (parseFloat(wRaw.slice(1)) || 0) : (parseFloat(wRaw) || 0);
+            const rNum = parseFloat(rRaw) || 0;
+            if (rNum <= 0 || /\d{4,}/.test(rRaw)) return;
+            const score = wNum * 10 + rNum;
+            const meta = getExerciseById(d, exId);
+            const name = meta?.ex?.name || exId;
+            if (!prMap[exId] || score > prMap[exId].score) {
+              const wLbl = /^[+-]?\d+(\.\d+)?$/.test(wRaw) ? `${wRaw}kg` : wRaw;
+              const rLbl = /s|分|h/.test(rRaw) ? rRaw : `${rNum}次`;
+              prMap[exId] = { name, label: `${wLbl} × ${rLbl}`, score };
+            }
+          });
+        });
+      });
+      const topPrs = Object.values(prMap).sort((a, b) => b.score - a.score).slice(0, 6);
+      prGrid.innerHTML = topPrs.length === 0
+        ? `<div class="empty-hint" style="grid-column:1/-1;">完成一组打卡后自动记录个人最佳纪录！</div>`
+        : topPrs.map(p => `
+          <div class="pr-item">
+            <div class="pr-name">${p.name}</div>
+            <div class="pr-val">${p.label}</div>
+          </div>
+        `).join('');
+    }
+
     // Weight SVG Chart
     const wBox = document.getElementById('weightChart');
     if (weights.length < 2) {
@@ -3054,6 +3182,47 @@
       clearCfPhoto();
       showToast(`已添加「${name}」并存入食品库`);
     });
+
+    // Keep-style 60-min Workout Session Timer
+    let sessionElapsed = 0;
+    let sessionInterval = null;
+    const renderSessionClock = () => {
+      const m = String(Math.floor(sessionElapsed / 60)).padStart(2, '0');
+      const s = String(sessionElapsed % 60).padStart(2, '0');
+      const cl = document.getElementById('sessionClock');
+      if (cl) cl.textContent = `${m}:${s}`;
+      const bar = document.getElementById('sessionProgressFill');
+      if (bar) bar.style.width = `${Math.min(100, (sessionElapsed / 3600) * 100)}%`;
+    };
+    const sessionToggleBtn = document.getElementById('sessionToggleBtn');
+    const sessionResetBtn = document.getElementById('sessionResetBtn');
+    if (sessionToggleBtn) {
+      sessionToggleBtn.addEventListener('click', () => {
+        if (sessionInterval) {
+          clearInterval(sessionInterval);
+          sessionInterval = null;
+          sessionToggleBtn.textContent = '▶ 继续训练';
+        } else {
+          sessionInterval = setInterval(() => {
+            sessionElapsed++;
+            renderSessionClock();
+            if (sessionElapsed === 3600) {
+              showToast('🎉 已满 60 分钟！收尾拉伸吧');
+            }
+          }, 1000);
+          sessionToggleBtn.textContent = '⏸ 暂停计时';
+        }
+      });
+    }
+    if (sessionResetBtn) {
+      sessionResetBtn.addEventListener('click', () => {
+        clearInterval(sessionInterval);
+        sessionInterval = null;
+        sessionElapsed = 0;
+        renderSessionClock();
+        if (sessionToggleBtn) sessionToggleBtn.textContent = '▶ 开始训练';
+      });
+    }
 
     // Timer
     document.querySelectorAll('.timer-preset').forEach(btn => {

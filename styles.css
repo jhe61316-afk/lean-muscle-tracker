@@ -2939,3 +2939,229 @@ button, .nav-tab, .m-tab, .qf-btn, .week-day, .set-pill-btn {
   }
   .qa-ico { font-size: 17px; }
 }
+
+/* Apple Fitness+ Tri-Rings */
+.rings-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.completion-ring-wrap.tri-rings {
+  width: 96px;
+  height: 96px;
+}
+
+.completion-ring-wrap.tri-rings .completion-ring {
+  width: 96px;
+  height: 96px;
+}
+
+.ring-fg.ring-train {
+  stroke: #f97316;
+  stroke-dasharray: 314.16;
+  stroke-dashoffset: 314.16;
+  filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.45));
+}
+
+.ring-fg.ring-protein {
+  stroke: #22c55e;
+  stroke-dasharray: 238.76;
+  stroke-dashoffset: 238.76;
+  filter: drop-shadow(0 0 6px rgba(34, 197, 94, 0.4));
+}
+
+.ring-fg.ring-activity {
+  stroke: #38bdf8;
+  stroke-dasharray: 163.36;
+  stroke-dashoffset: 163.36;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.4));
+}
+
+.rings-legend {
+  display: flex;
+  gap: 8px;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.rings-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.lg-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.lg-dot.train { background: #f97316; }
+.lg-dot.prot { background: #22c55e; }
+.lg-dot.act { background: #38bdf8; }
+
+/* Keep-style 60-min Workout Session Timer */
+.session-timer-bar {
+  margin-top: 12px;
+  padding: 11px 13px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.12), rgba(24, 24, 27, 0.9));
+  border: 1px solid rgba(249, 115, 22, 0.3);
+}
+
+.st-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.st-left {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.st-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: #fdba74;
+  background: rgba(249, 115, 22, 0.18);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.st-clock {
+  font-size: 21px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.st-goal {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.st-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.st-progress {
+  height: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 9px;
+}
+
+.st-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fb923c, #f97316, #22c55e);
+  transition: width 0.5s ease;
+}
+
+/* MacroFactor Adaptive TDEE Card */
+.tdee-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tdee-stat {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tdee-num {
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.tdee-num.accent { color: #fb923c; }
+.tdee-num.sky { color: #7dd3fc; }
+.tdee-num small { font-size: 11.5px; color: var(--text-muted); font-weight: 500; }
+
+/* Hevy Weekly Muscle Volume & PRs */
+.muscle-vol-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mv-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mv-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+}
+.mv-head strong { color: var(--text); }
+.mv-head span { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+.mv-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.mv-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fb923c, #22c55e);
+  transition: width 0.35s ease;
+}
+
+.pr-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pr-item {
+  background: var(--surface-2);
+  border: 1px solid rgba(249, 115, 22, 0.25);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.pr-name {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pr-val {
+  font-size: 15px;
+  font-weight: 800;
+  color: #fdba74;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 768px) {
+  .tdee-grid { grid-template-columns: 1fr; }
+  .pr-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}

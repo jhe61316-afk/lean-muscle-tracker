@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=53" />
+  <link rel="stylesheet" href="styles.css?v=54" />
 </head>
 <body>
   <div class="app-shell">
@@ -64,14 +64,27 @@
             <p class="hero-desc" id="heroSubtitle">2 顿正餐 + 1 杯蛋白奶昔 · 拒绝饿瘦，优先把蛋白吃够</p>
           </div>
           <div class="checkin-action">
-            <div class="completion-ring-wrap">
-              <svg class="completion-ring" viewBox="0 0 100 100">
-                <circle class="ring-bg" cx="50" cy="50" r="42" />
-                <circle class="ring-fg" id="overallRing" cx="50" cy="50" r="42" />
-              </svg>
-              <div class="ring-label">
-                <strong id="overallPct">0%</strong>
-                <span>完成度</span>
+            <div class="rings-block">
+              <div class="completion-ring-wrap tri-rings">
+                <svg class="completion-ring" viewBox="0 0 120 120">
+                  <!-- Outer ring: Workout (Orange) -->
+                  <circle class="ring-bg" cx="60" cy="60" r="50" stroke-width="9" />
+                  <circle class="ring-fg ring-train" id="ringTrain" cx="60" cy="60" r="50" stroke-width="9" />
+                  <!-- Middle ring: Protein (Green) -->
+                  <circle class="ring-bg" cx="60" cy="60" r="38" stroke-width="9" />
+                  <circle class="ring-fg ring-protein" id="ringProtein" cx="60" cy="60" r="38" stroke-width="9" />
+                  <!-- Inner ring: Activity Water+Steps (Sky) -->
+                  <circle class="ring-bg" cx="60" cy="60" r="26" stroke-width="9" />
+                  <circle class="ring-fg ring-activity" id="ringActivity" cx="60" cy="60" r="26" stroke-width="9" />
+                </svg>
+                <div class="ring-label">
+                  <strong id="overallPct">0%</strong>
+                </div>
+              </div>
+              <div class="rings-legend">
+                <span><i class="lg-dot train"></i>训练</span>
+                <span><i class="lg-dot prot"></i>蛋白</span>
+                <span><i class="lg-dot act"></i>活动</span>
               </div>
             </div>
             <button class="primary-btn" id="dailyCheckinBtn">完成今日打卡</button>
@@ -223,6 +236,22 @@
 
           <!-- Cross-plan Total Progress Strip -->
           <div class="cross-plan-summary" id="crossPlanSummary" hidden></div>
+
+          <!-- Keep-style 60-min Workout Session Timer -->
+          <div class="session-timer-bar">
+            <div class="st-top">
+              <div class="st-left">
+                <span class="st-badge">本次训练</span>
+                <strong class="st-clock" id="sessionClock">00:00</strong>
+                <span class="st-goal">/ 60:00</span>
+              </div>
+              <div class="st-btns">
+                <button type="button" class="primary-btn small" id="sessionToggleBtn">▶ 开始训练</button>
+                <button type="button" class="icon-btn" id="sessionResetBtn" title="重置本次训练计时">↺</button>
+              </div>
+            </div>
+            <div class="st-progress"><div class="st-progress-fill" id="sessionProgressFill"></div></div>
+          </div>
 
           <!-- Rest Timer -->
           <div class="timer-bar" style="margin-top:12px;">
@@ -626,6 +655,51 @@
           </div>
         </div>
 
+        <!-- MacroFactor-style Adaptive TDEE Card -->
+        <div class="card tdee-card" id="tdeeCard">
+          <div class="card-header wrap">
+            <div>
+              <h2>动态自适应 TDEE（智能代谢校准）</h2>
+              <p class="card-sub">结合近期晨起体重趋势与实际热量摄入，自动反推你的真实总消耗</p>
+            </div>
+            <span class="badge subtle" id="tdeeBadge">基线估算</span>
+          </div>
+          <div class="tdee-grid">
+            <div class="tdee-stat">
+              <span class="mini-label">估算真实总消耗</span>
+              <strong class="tdee-num" id="tdeeValue">2480 <small>kcal</small></strong>
+            </div>
+            <div class="tdee-stat">
+              <span class="mini-label">建议训练日摄入</span>
+              <strong class="tdee-num accent" id="tdeeSuggestTrain">2050 <small>kcal</small></strong>
+            </div>
+            <div class="tdee-stat">
+              <span class="mini-label">建议休息日摄入</span>
+              <strong class="tdee-num sky" id="tdeeSuggestRest">1850 <small>kcal</small></strong>
+            </div>
+          </div>
+          <p class="card-sub" id="tdeeNote" style="margin-top:10px;"></p>
+        </div>
+
+        <!-- Hevy-style Weekly Muscle Volume & PR Records -->
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h2>近 7 天肌群周容量</h2>
+              <span class="card-sub">有效完成组数 vs 推荐周目标</span>
+            </div>
+            <div id="muscleVolumeBox" class="muscle-vol-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>🏆 个人最佳纪录 (PR)</h2>
+              <span class="card-sub">按已完成动作自动刷新</span>
+            </div>
+            <div id="prGrid" class="pr-grid"></div>
+          </div>
+        </div>
+
         <div class="card">
           <div class="card-header">
             <h2>历史打卡记录</h2>
@@ -872,10 +946,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=53"></script>
+  <script src="app.js?v=54"></script>
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=53').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=54').catch(() => {});
     }
   </script>
 </body>
