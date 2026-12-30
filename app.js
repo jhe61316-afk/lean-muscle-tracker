@@ -2608,6 +2608,33 @@
       });
     });
 
+    // Custom food photo upload
+    let cfPendingThumb = '';
+    const cfPhotoInput = document.getElementById('cfPhotoInput');
+    const clearCfPhoto = () => {
+      cfPendingThumb = '';
+      if (cfPhotoInput) cfPhotoInput.value = '';
+      document.getElementById('cfThumbWrap').hidden = true;
+      document.getElementById('cfThumbImg').src = '';
+      document.getElementById('cfPhotoBtnText').textContent = '拍照 / 上传食物照片（可选）';
+    };
+    if (cfPhotoInput) {
+      cfPhotoInput.addEventListener('change', async e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          cfPendingThumb = await resizeImageToDataUrl(file, 260, 0.65);
+          document.getElementById('cfThumbImg').src = cfPendingThumb;
+          document.getElementById('cfThumbWrap').hidden = false;
+          document.getElementById('cfPhotoBtnText').textContent = '重拍 / 更换照片';
+          showToast('照片已附上');
+        } catch (err) {
+          showToast('读取照片失败，请重试');
+        }
+      });
+    }
+    document.getElementById('cfPhotoClearBtn')?.addEventListener('click', clearCfPhoto);
+
     // Custom food form
     document.getElementById('customFoodForm').addEventListener('submit', e => {
       e.preventDefault();
@@ -2618,10 +2645,11 @@
       const carb = Number(document.getElementById('cfCarb').value) || 0;
       const fat = Number(document.getElementById('cfFat').value) || 0;
       if (!name) return;
-      const entry = { name, cal, protein, carb, fat };
+      const entry = { name, cal, protein, carb, fat, ...(cfPendingThumb ? { thumb: cfPendingThumb } : {}) };
       saveToMyFoods(entry);
       addFood(slot, entry);
       e.target.reset();
+      clearCfPhoto();
       showToast(`已添加「${name}」并存入食品库`);
     });
 

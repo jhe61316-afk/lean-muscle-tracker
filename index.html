@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>薄肌打卡台 · 190cm / 40岁 专属训练与饮食助手</title>
-  <link rel="stylesheet" href="styles.css?v=33" />
+  <link rel="stylesheet" href="styles.css?v=34" />
 </head>
 <body>
   <div class="app-shell">
@@ -443,6 +443,17 @@
               <span>脂肪 (g)</span>
               <input type="number" id="cfFat" placeholder="可选，默认 0" min="0" step="0.5" />
             </label>
+            <div class="cf-photo-row">
+              <label class="cf-photo-btn">
+                <input type="file" id="cfPhotoInput" accept="image/*" capture="environment" hidden />
+                <span class="cf-cam-dot">📷</span>
+                <span id="cfPhotoBtnText">拍照 / 上传食物照片（可选）</span>
+              </label>
+              <div class="cf-thumb-wrap" id="cfThumbWrap" hidden>
+                <img id="cfThumbImg" alt="自定义食物照片预览" />
+                <button type="button" class="photo-clear-btn" id="cfPhotoClearBtn" title="移除照片">✕</button>
+              </div>
+            </div>
             <button type="submit" class="primary-btn cf-submit-btn">添加并记入</button>
           </form>
         </div>
@@ -768,6 +779,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=33"></script>
+  <script src="app.js?v=34"></script>
 </body>
 </html>
