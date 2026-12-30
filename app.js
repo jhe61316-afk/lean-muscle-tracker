@@ -428,7 +428,8 @@
         const parsed = JSON.parse(raw);
         return {
           settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
-          days: parsed.days || {}
+          days: parsed.days || {},
+          myFoods: Array.isArray(parsed.myFoods) ? parsed.myFoods : []
         };
       }
     } catch (e) {
@@ -436,7 +437,8 @@
     }
     return {
       settings: { ...DEFAULT_SETTINGS },
-      days: {}
+      days: {},
+      myFoods: []
     };
   }
 
@@ -925,6 +927,7 @@
     });
 
     updateAiStatusBadge();
+    renderMyFoods();
 
     const qGrid = document.getElementById('quickFoodGrid');
     qGrid.innerHTML = QUICK_FOODS.map((f, idx) => `
@@ -998,6 +1001,83 @@
     document.getElementById('savePhotoManualBtn').hidden = true;
   }
 
+  function saveToMyFoods(entry) {
+    if (!store.myFoods) store.myFoods = [];
+    const key = entry.name.trim().toLowerCase();
+    const existing = store.myFoods.find(f => f.name.trim().toLowerCase() === key);
+    if (existing) {
+      existing.cal = entry.cal;
+      existing.protein = entry.protein;
+      existing.carb = entry.carb;
+      existing.fat = entry.fat;
+      existing.alcohol = entry.alcohol || 0;
+      existing.uses = (existing.uses || 1) + 1;
+      existing.lastUsed = Date.now();
+    } else {
+      store.myFoods.unshift({
+        name: entry.name.trim(),
+        weight: entry.weight || '',
+        cal: entry.cal,
+        protein: entry.protein,
+        carb: entry.carb,
+        fat: entry.fat,
+        alcohol: entry.alcohol || 0,
+        uses: 1,
+        lastUsed: Date.now()
+      });
+      if (store.myFoods.length > 50) store.myFoods = store.myFoods.slice(0, 50);
+    }
+    store.myFoods.sort((a, b) => (b.lastUsed || 0) - (a.lastUsed || 0));
+  }
+
+  function renderMyFoods() {
+    const sec = document.getElementById('myFoodsSection');
+    const list = document.getElementById('myFoodsList');
+    if (!sec || !list) return;
+    const foods = store.myFoods || [];
+    if (!foods.length) {
+      sec.hidden = true;
+      return;
+    }
+    sec.hidden = false;
+    list.innerHTML = foods.slice(0, 12).map((f, idx) => `
+      <div class="my-food-chip" data-midx="${idx}" title="点击直接记入当前所选餐次">
+        <span>${f.name}</span>
+        <small>${f.cal}kcal · ${f.protein}g蛋白</small>
+        <button type="button" class="my-food-del" data-mdel="${idx}" title="移除">×</button>
+      </div>
+    `).join('');
+
+    list.querySelectorAll('.my-food-chip').forEach(chip => {
+      chip.addEventListener('click', e => {
+        if (e.target.closest('.my-food-del')) return;
+        const f = store.myFoods[Number(chip.dataset.midx)];
+        if (!f) return;
+        const slot = document.getElementById('smartSlot').value || 'meal1';
+        f.uses = (f.uses || 1) + 1;
+        f.lastUsed = Date.now();
+        addFood(slot, {
+          name: f.name,
+          cal: f.cal,
+          protein: f.protein,
+          carb: f.carb || 0,
+          fat: f.fat || 0,
+          alcohol: f.alcohol || 0
+        });
+        showToast(`⚡ 已秒记「${f.name}」到${MEAL_SLOTS.find(s => s.id === slot).title}`);
+      });
+    });
+
+    list.querySelectorAll('.my-food-del').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        store.myFoods.splice(Number(btn.dataset.mdel), 1);
+        saveStore();
+        renderMyFoods();
+      });
+    });
+  }
+
   function renderBrandMatches(query) {
     const box = document.getElementById('brandMatchList');
     const q = (query || '').trim().toLowerCase();
@@ -1007,10 +1087,26 @@
       return;
     }
     const terms = q.split(/\s+/).filter(Boolean);
-    const hits = BRAND_FOODS.filter(item => {
+    const myHits = (store.myFoods || []).filter(item => {
+      const hay = `${item.name} ${item.weight || ''}`.toLowerCase();
+      return terms.every(t => hay.includes(t));
+    }).slice(0, 4).map(item => ({
+      brand: '⭐ 我的已识别',
+      name: item.name,
+      weight: item.weight || '已保存份量',
+      cal: item.cal,
+      protein: item.protein,
+      carb: item.carb || 0,
+      fat: item.fat || 0,
+      alcohol: item.alcohol || 0
+    }));
+
+    const brandHits = BRAND_FOODS.filter(item => {
       const hay = `${item.brand} ${item.name} ${item.weight} ${item.kw}`.toLowerCase();
       return terms.every(t => hay.includes(t));
     }).slice(0, 6);
+
+    const hits = [...myHits, ...brandHits].slice(0, 6);
 
     if (hits.length === 0) {
       box.hidden = true;
@@ -1581,7 +1677,7 @@
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        const aiDataUrl = await resizeImageToDataUrl(file, 1024, 0.82);
+        const aiDataUrl = await resizeImageToDataUrl(file, 768, 0.78);
         const thumbUrl = await resizeImageToDataUrl(file, 260, 0.65);
         pendingPhoto = {
           aiBase64: aiDataUrl.split(',')[1],
@@ -1666,6 +1762,7 @@
       if (pendingPhoto && store.settings.saveThumbs !== false) {
         entry.thumb = pendingPhoto.thumbUrl;
       }
+      saveToMyFoods({ ...entry, weight: w });
       addFood(slot, entry);
       document.getElementById('smartResultCard').hidden = true;
       document.getElementById('brandSearchInput').value = '';
@@ -1706,7 +1803,8 @@
           if (parsed && parsed.days) {
             store = {
               settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
-              days: parsed.days
+              days: parsed.days,
+              myFoods: Array.isArray(parsed.myFoods) ? parsed.myFoods : []
             };
             saveStore();
             renderAll();

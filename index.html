@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>薄肌打卡台 · 190cm / 40岁 专属训练与饮食助手</title>
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
   <div class="app-shell">
@@ -292,6 +292,14 @@
                 <button type="button" class="primary-btn" id="aiAnalyzeBtn">✨ AI 识别热量与克重</button>
                 <button type="button" class="ghost-btn" id="savePhotoManualBtn" hidden>仅保存照片并手动填</button>
                 <span class="smart-hint" id="smartHintText">输入关键词可自动匹配下方内置品牌库</span>
+              </div>
+
+              <!-- My Saved / Previously AI-Recognized Foods (instant 1-tap) -->
+              <div id="myFoodsSection" class="my-foods-section" hidden>
+                <div class="my-foods-head">
+                  <span>⭐ 我的已识别食物（点一下秒记入，无需再等 AI）</span>
+                </div>
+                <div id="myFoodsList" class="my-foods-list"></div>
               </div>
 
               <!-- Live Brand Match Results -->
@@ -579,6 +587,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
