@@ -1192,15 +1192,22 @@
     const btn = document.getElementById('aiAnalyzeBtn');
     const oldText = btn.textContent;
     btn.disabled = true;
-    btn.textContent = '识别中...';
+    let elapsed = 0;
+    btn.textContent = '识别中... 0s';
+    const elapsedTimer = setInterval(() => {
+      elapsed++;
+      btn.textContent = `识别中... ${elapsed}s`;
+    }, 1000);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 25000);
 
     try {
-      const prompt = `你是一名精确的中文营养师。请根据提供的食物图片和/或文字品牌描述，识别食品名称并估算**用户实际吃下去的克重与营养素**。
-【非常重要】如果文字里写了具体食用数量/比例（例如“吃了3块”“只吃一半”“2个”“加到早餐”），你必须**严格按用户实际吃掉的数量**换算总热量和三大营养素，而不是按每100g或包装默认份数计算！
-如果文字里提到了餐次（早餐/第一餐 -> meal1，下午加餐/加餐 -> snack，晚餐/第二餐 -> meal2，应酬/喝酒/宵夜 -> extra），请填入 slot 字段，否则留空 ""。
-文字补充信息：${query || '无（仅根据图片判断）'}
-请**只输出纯 JSON 对象**，不要 markdown 代码块，不要多余解释，格式如下：
-{"name":"食物/品牌名称","weight":"实际食用克重或份量，如 3块(约45g)","cal":数值,"protein":数值,"carb":数值,"fat":数值,"alcohol":0或1,"slot":"","note":"一句简短说明换算依据，如按包装1份2块30g换算为3块45g"}`;
+      const prompt = `你是中文营养师。根据图片和文字估算实际吃下的克重与营养素。
+若文字含数量/比例（如“吃了3块”“只吃一半”“2个”），严格按实际吃掉的量换算，不要按每100g计算。
+若提到餐次（早餐->meal1，加餐->snack，晚餐->meal2，应酬/喝酒->extra），填入slot，否则""。
+文字：${query || '无'}
+只输出纯JSON（不要markdown、不要解释）：
+{"name":"食物名","weight":"份量如3块(45g)","cal":数值,"protein":数值,"carb":数值,"fat":数值,"alcohol":0或1,"slot":"","note":"简短依据"}`;
 
       const input = [{ type: 'text', text: prompt }];
       if (pendingPhoto) {
@@ -1213,13 +1220,17 @@
 
       const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
         method: 'POST',
+        signal: controller.signal,
         headers: {
           'x-goog-api-key': apiKey,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           model: 'gemini-4-hydrogen',
-          input
+          input,
+          generation_config: {
+            thinking_level: 'low'
+          }
         })
       });
 
@@ -1292,12 +1303,18 @@
     } catch (err) {
       console.error(err);
       const msg = String(err.message || '');
-      showToast(
-        msg.includes('Failed to fetch')
-          ? '无法连接 Google AI 服务，请检查手机网络/代理后重试'
-          : `识别失败：${msg || '请检查 API Key 或重试'}`
-      );
+      if (err.name === 'AbortError') {
+        showToast('识别超时（超过 25 秒），请检查网络或重试');
+      } else {
+        showToast(
+          msg.includes('Failed to fetch')
+            ? '无法连接 Google AI 服务，请检查手机网络/代理后重试'
+            : `识别失败：${msg || '请检查 API Key 或重试'}`
+        );
+      }
     } finally {
+      clearInterval(elapsedTimer);
+      clearTimeout(timeoutId);
       btn.disabled = false;
       btn.textContent = oldText;
     }
