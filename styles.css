@@ -763,6 +763,177 @@ html, body {
 
 .water-btns { display: flex; gap: 6px; }
 
+/* Interactive Draining Water Bottle */
+.bottle-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px;
+  background:
+    radial-gradient(circle at 18% 55%, rgba(56, 189, 248, 0.12), transparent 52%),
+    var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.bottle-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  width: 96px;
+}
+
+.bottle-cap {
+  width: 34px;
+  height: 10px;
+  border-radius: 5px 5px 2px 2px;
+  background: linear-gradient(180deg, #475569, #334155);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.bottle-neck {
+  width: 28px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border-left: 2px solid rgba(255, 255, 255, 0.22);
+  border-right: 2px solid rgba(255, 255, 255, 0.22);
+}
+
+.bottle-body {
+  position: relative;
+  width: 82px;
+  height: 142px;
+  border-radius: 18px 18px 22px 22px;
+  border: 2px solid rgba(125, 211, 252, 0.45);
+  background: rgba(15, 23, 42, 0.72);
+  overflow: hidden;
+  box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.08), 0 8px 22px rgba(0, 0, 0, 0.25);
+}
+
+.bottle-liquid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 65%, #0369a1 100%);
+  transition: height 0.5s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s ease;
+}
+
+.bottle-liquid.done {
+  background: linear-gradient(180deg, #22c55e, #059669);
+}
+
+.bottle-wave {
+  position: absolute;
+  top: -5px;
+  left: -15%;
+  width: 130%;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  animation: bottle-sway 2.8s ease-in-out infinite;
+}
+
+@keyframes bottle-sway {
+  0%, 100% { transform: translateX(-4px) scaleY(1); }
+  50% { transform: translateX(4px) scaleY(1.25); }
+}
+
+.bottle-ticks {
+  position: absolute;
+  inset: 8px 6px 6px auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.72);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.bottle-center-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #f8fafc;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.bottle-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.bottle-title {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.bottle-big {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #7dd3fc;
+  line-height: 1.15;
+  margin: 2px 0;
+}
+
+.bottle-big.done { color: #4ade80; }
+.bottle-big small { font-size: 14px; font-weight: 600; color: var(--text-muted); margin-left: 4px; }
+
+.bottle-sub {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.bottle-info .water-btns {
+  flex-wrap: wrap;
+}
+
+.bottle-info .water-btns .ghost-btn {
+  border-radius: 999px;
+  padding: 7px 12px;
+}
+
+.water-custom-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.water-custom-form input {
+  flex: 1;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 12px;
+  color: var(--text);
+  font-size: 13.5px;
+  outline: none;
+}
+
+.water-custom-form .primary-btn {
+  border-radius: 999px;
+  padding: 8px 14px;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .bottle-card { gap: 14px; padding: 14px; }
+  .bottle-big { font-size: 26px; }
+}
+
 .meal-slots {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

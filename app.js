@@ -1468,7 +1468,29 @@
     document.getElementById('dietSumCarb').textContent = `碳水 ${n.carb}g`;
     document.getElementById('dietSumFat').textContent = `脂肪 ${n.fat}g`;
     document.getElementById('waterTargetText').textContent = t.water;
-    document.getElementById('waterCurrentText').textContent = `${day.water || 0} ml`;
+    const drank = day.water || 0;
+    const remain = Math.max(0, t.water - drank);
+    const remainPct = Math.max(0, Math.min(100, (remain / Math.max(1, t.water)) * 100));
+    document.getElementById('waterCurrentText').textContent = `${drank} ml`;
+    const wrEl = document.getElementById('waterRemainText');
+    if (wrEl) {
+      wrEl.textContent = remain === 0 ? '已喝完!' : remain;
+      wrEl.parentElement.classList.toggle('done', remain === 0);
+    }
+    const blEl = document.getElementById('bottleLiquid');
+    if (blEl) {
+      blEl.style.height = `${remainPct}%`;
+      blEl.classList.toggle('done', remain === 0);
+    }
+    const brLbl = document.getElementById('bottleRemainLabel');
+    if (brLbl) brLbl.textContent = remain === 0 ? '✓ 达标' : `${remain} ml`;
+    const tf = document.getElementById('tickFull');
+    if (tf) {
+      tf.textContent = t.water;
+      document.getElementById('tick75').textContent = Math.round(t.water * 0.75);
+      document.getElementById('tick50').textContent = Math.round(t.water * 0.5);
+      document.getElementById('tick25').textContent = Math.round(t.water * 0.25);
+    }
 
     const slotsEl = document.getElementById('mealSlots');
     slotsEl.innerHTML = MEAL_SLOTS.map(slot => {
@@ -2273,6 +2295,19 @@
         saveStore();
         renderAll();
       });
+    });
+
+    document.getElementById('waterCustomForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = document.getElementById('waterCustomInput');
+      const ml = Math.round(Number(inp.value) || 0);
+      if (ml <= 0) return;
+      const d = getDay(currentDate);
+      d.water = Math.max(0, (d.water || 0) + ml);
+      inp.value = '';
+      saveStore();
+      renderAll();
+      showToast(`💧 喝掉 ${ml} ml，瓶里的水又少了一截！`);
     });
 
     document.querySelectorAll('.mode-switch .mode-btn').forEach(btn => {
