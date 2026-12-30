@@ -350,11 +350,39 @@
     {
       id: 'extra',
       title: '应酬 / 额外补充',
-      target: '酒水、聚餐或额外加餐记这里',
-      quick: [
-        { label: '+ 蛋白粉', food: { name: '乳清蛋白粉', cal: 120, protein: 24, carb: 2, fat: 1.5 } },
-        { label: '+ 干红/威士忌', food: { name: '干红/威士忌', cal: 120, protein: 0, carb: 3, fat: 0, alcohol: 1 } },
-        { label: '+ 啤酒', food: { name: '啤酒', cal: 215, protein: 2, carb: 18, fat: 0, alcohol: 1 } }
+      target: '酒水已按对减脂友好度分类，点击后可用标尺调杯数',
+      quickGroups: [
+        {
+          label: '🟢 低糖优选（推荐）',
+          items: [
+            { label: '+ 威士忌', food: { name: '威士忌', cal: 110, protein: 0, carb: 0, fat: 0, alcohol: 1 } },
+            { label: '+ 伏特加/金酒', food: { name: '伏特加/金酒', cal: 100, protein: 0, carb: 0, fat: 0, alcohol: 1 } },
+            { label: '+ 干红', food: { name: '干红葡萄酒', cal: 120, protein: 0, carb: 3, fat: 0, alcohol: 1 } },
+            { label: '+ 干白', food: { name: '干白葡萄酒', cal: 118, protein: 0, carb: 3, fat: 0, alcohol: 1 } }
+          ]
+        },
+        {
+          label: '🟡 适中控制（烈度/糖）',
+          items: [
+            { label: '+ 白酒', food: { name: '白酒', cal: 145, protein: 0, carb: 0, fat: 0, alcohol: 1 } },
+            { label: '+ 清酒', food: { name: '清酒', cal: 135, protein: 0, carb: 6, fat: 0, alcohol: 1 } },
+            { label: '+ 黄酒', food: { name: '黄酒', cal: 125, protein: 1, carb: 7, fat: 0, alcohol: 1 } }
+          ]
+        },
+        {
+          label: '🔴 易囤肚腩（少喝）',
+          items: [
+            { label: '+ 啤酒', food: { name: '啤酒', cal: 215, protein: 2, carb: 18, fat: 0, alcohol: 1 } },
+            { label: '+ 预调酒/果酒', food: { name: '果酒/预调酒', cal: 195, protein: 0, carb: 20, fat: 0, alcohol: 1 } },
+            { label: '+ 甜酒/起泡酒', food: { name: '甜酒/起泡酒', cal: 155, protein: 0, carb: 14, fat: 0, alcohol: 1 } }
+          ]
+        },
+        {
+          label: '🥩 应酬前垫肚',
+          items: [
+            { label: '+ 蛋白粉', food: { name: '乳清蛋白粉', cal: 120, protein: 24, carb: 2, fat: 1.5 } }
+          ]
+        }
       ]
     }
   ];
@@ -1716,11 +1744,26 @@
                 `).join('')
             }
           </div>
-          <div class="meal-quick-row">
-            ${(slot.quick || []).map((q, qi) => `
-              <button type="button" class="meal-qchip" data-slot="${slot.id}" data-qi="${qi}">${q.label}</button>
-            `).join('')}
-          </div>
+          ${slot.quickGroups ? `
+            <div class="meal-quick-groups">
+              ${slot.quickGroups.map((grp, gi) => `
+                <div class="meal-qgroup">
+                  <div class="meal-qgroup-label">${grp.label}</div>
+                  <div class="meal-qgroup-row">
+                    ${grp.items.map((q, qi) => `
+                      <button type="button" class="meal-qchip" data-slot="${slot.id}" data-gi="${gi}" data-qi="${qi}">${q.label}</button>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="meal-quick-row">
+              ${(slot.quick || []).map((q, qi) => `
+                <button type="button" class="meal-qchip" data-slot="${slot.id}" data-qi="${qi}">${q.label}</button>
+              `).join('')}
+            </div>
+          `}
         </div>
       `;
     }).join('');
@@ -1728,7 +1771,9 @@
     slotsEl.querySelectorAll('.meal-qchip').forEach(btn => {
       btn.addEventListener('click', () => {
         const slot = MEAL_SLOTS.find(s => s.id === btn.dataset.slot);
-        const q = slot?.quick?.[Number(btn.dataset.qi)];
+        const q = btn.dataset.gi !== undefined
+          ? slot?.quickGroups?.[Number(btn.dataset.gi)]?.items?.[Number(btn.dataset.qi)]
+          : slot?.quick?.[Number(btn.dataset.qi)];
         if (q) {
           addFood(slot.id, { ...q.food });
           showToast(`已添加「${q.food.name}」到${slot.title}`);
