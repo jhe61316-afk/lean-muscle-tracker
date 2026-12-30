@@ -1107,8 +1107,7 @@
         method: 'POST',
         headers: {
           'x-goog-api-key': apiKey,
-          'Content-Type': 'application/json',
-          'Api-Revision': '2026-05-20'
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           model: 'gemini-4-hydrogen',
@@ -1144,7 +1143,12 @@
       showToast('识别成功，请核对后一键记入');
     } catch (err) {
       console.error(err);
-      showToast(`识别失败：${err.message || '请检查网络或 API Key'}`);
+      const msg = String(err.message || '');
+      showToast(
+        msg.includes('Failed to fetch')
+          ? '无法连接 Google AI 服务，请检查手机网络/代理后重试'
+          : `识别失败：${msg || '请检查 API Key 或重试'}`
+      );
     } finally {
       btn.disabled = false;
       btn.textContent = oldText;
