@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>薄肌打卡台 · 190cm / 40岁 专属训练与饮食助手</title>
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body>
   <div class="app-shell">
@@ -548,12 +548,33 @@
 
         <hr class="divider" />
         <div class="ai-settings-block">
-          <div class="ai-settings-title">✨ AI 拍照识图 / 任意品牌查询（可选）</div>
-          <p class="card-sub">填入你自己的 Gemini API Key 后，即可直接拍照识别食物/营养表或输入任意品牌名自动估算热量与克重。Key <strong>仅保存在你本机浏览器</strong>，不会上传到任何第三方服务器。</p>
-          <label class="field full" style="margin-top:8px;">
-            <span>Gemini API Key</span>
-            <input type="password" id="setGeminiKey" placeholder="AIza...（留空则仅使用本地品牌库）" autocomplete="off" />
-          </label>
+          <div class="ai-settings-title">✨ AI 拍照识图服务设置（支持国内直连）</div>
+          <p class="card-sub">推荐选 <strong>智谱 GLM-4V-Flash（国内直连 · 免费超快）</strong> 或 <strong>通义千问 Qwen-VL</strong>。所有 Key <strong>仅保存在你本机浏览器</strong>。</p>
+          <div class="metrics-form" style="margin-top:8px;">
+            <label class="field full">
+              <span>AI 服务商</span>
+              <select id="setAiProvider" class="select-input">
+                <option value="zhipu">智谱 GLM-4V-Flash（推荐 · 国内直连 · 免费超快）</option>
+                <option value="dashscope">通义千问 Qwen-VL（阿里云百炼 · 国内直连）</option>
+                <option value="siliconflow">硅基流动 SiliconFlow（国内直连）</option>
+                <option value="gemini">Google Gemini（需访问 Google 网络）</option>
+                <option value="custom">自定义 OpenAI 兼容接口</option>
+              </select>
+            </label>
+            <label class="field full">
+              <span>API Key（当前服务商）</span>
+              <input type="password" id="setAiApiKey" placeholder="粘贴对应平台的 API Key" autocomplete="off" />
+            </label>
+            <label class="field full" id="aiEndpointField" hidden>
+              <span>接口地址 (Endpoint URL)</span>
+              <input type="text" id="setAiEndpoint" placeholder="https://.../v1/chat/completions" />
+            </label>
+            <label class="field full" id="aiModelField" hidden>
+              <span>模型名称 (Model)</span>
+              <input type="text" id="setAiModel" placeholder="如 glm-4v-flash / qwen-vl-plus" />
+            </label>
+          </div>
+          <p class="card-sub" id="aiProviderGuide" style="margin-top:2px;"></p>
           <label class="checkbox-row">
             <input type="checkbox" id="setSaveThumbs" checked />
             <span>录入带图食物时保存压缩缩略图到本地记录（方便回看）</span>
@@ -587,6 +608,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

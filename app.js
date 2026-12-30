@@ -12,8 +12,45 @@
     steps: 8500,
     sleep: 7,
     goalWeight: 77.5,
+    aiProvider: 'zhipu',
+    aiApiKey: '',
+    aiEndpoint: '',
+    aiModel: '',
     geminiKey: '',
     saveThumbs: true
+  };
+
+  const AI_PROVIDERS = {
+    zhipu: {
+      label: '智谱 GLM-4V-Flash',
+      endpoint: 'https://open.bigmodel.cn/api/paas/v4/chat/completions',
+      model: 'glm-4v-flash',
+      guide: '国内直连、完全免费且极快！打开 open.bigmodel.cn 注册 → API Keys 新建并粘贴即可。'
+    },
+    dashscope: {
+      label: '通义千问 Qwen-VL',
+      endpoint: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
+      model: 'qwen-vl-plus',
+      guide: '阿里云百炼国内直连，对中餐/外卖极准！打开 bailian.console.aliyun.com 获取 API Key。'
+    },
+    siliconflow: {
+      label: '硅基流动 SiliconFlow',
+      endpoint: 'https://api.siliconflow.cn/v1/chat/completions',
+      model: 'Qwen/Qwen2.5-VL-7B-Instruct',
+      guide: '国内直连多模型平台！打开 cloud.siliconflow.cn → API 密钥 新建并粘贴。'
+    },
+    gemini: {
+      label: 'Google Gemini',
+      endpoint: 'https://generativelanguage.googleapis.com/v1beta/interactions',
+      model: 'gemini-4-hydrogen',
+      guide: '需可访问 Google 网络；打开 aistudio.google.com/apikey 创建 AIza... 密钥。'
+    },
+    custom: {
+      label: '自定义 OpenAI 兼容',
+      endpoint: '',
+      model: '',
+      guide: '填写任意 OpenAI 兼容视觉接口的完整 Endpoint URL 和模型名称。'
+    }
   };
 
   // Day-of-week schedule: 0=Sun, 1=Mon, ... 6=Sat
@@ -955,15 +992,25 @@
   }
 
   // --- Smart Food: Photo + Brand Lookup + Optional Gemini AI ---
+  function getActiveAiConfig() {
+    const provider = store.settings.aiProvider || (store.settings.geminiKey ? 'gemini' : 'zhipu');
+    const preset = AI_PROVIDERS[provider] || AI_PROVIDERS.zhipu;
+    const apiKey = (store.settings.aiApiKey || (provider === 'gemini' ? store.settings.geminiKey : '') || '').trim();
+    const endpoint = (provider === 'custom' ? store.settings.aiEndpoint : preset.endpoint) || preset.endpoint;
+    const model = (provider === 'custom' ? store.settings.aiModel : preset.model) || preset.model;
+    return { provider, label: preset.label, apiKey, endpoint, model };
+  }
+
   function updateAiStatusBadge() {
+    const cfg = getActiveAiConfig();
     const badge = document.getElementById('aiStatusBadge');
-    const hasKey = Boolean(store.settings.geminiKey?.trim());
+    const hasKey = Boolean(cfg.apiKey);
     if (badge) {
-      badge.textContent = hasKey ? 'AI 识图已启用' : '本地品牌库模式';
+      badge.textContent = hasKey ? `${cfg.label} 已启用` : '本地品牌库模式';
       badge.className = hasKey ? 'badge green' : 'badge subtle';
     }
     const openBtn = document.getElementById('openAiKeyBtn');
-    if (openBtn) openBtn.textContent = hasKey ? '修改 AI Key' : '配置 AI Key';
+    if (openBtn) openBtn.textContent = hasKey ? '切换/修改 AI' : '配置 AI Key';
   }
 
   function resizeImageToDataUrl(file, maxSide, quality) {
@@ -1172,7 +1219,8 @@
 
   async function analyzeFoodWithGemini() {
     const query = document.getElementById('brandSearchInput').value.trim();
-    const apiKey = (store.settings.geminiKey || '').trim();
+    const cfg = getActiveAiConfig();
+    const apiKey = cfg.apiKey;
 
     if (!pendingPhoto && !query) {
       showToast('请先拍一张食物/营养表照片，或输入品牌/食物名');
@@ -1184,7 +1232,7 @@
       if (query) {
         renderBrandMatches(query);
       }
-      showToast('请先点右上角「配置 AI Key」填入 Gemini API Key');
+      showToast('请先点「配置 AI Key」，推荐国内直连免费的智谱 GLM-4V-Flash');
       document.getElementById('settingsBtn').click();
       return;
     }
@@ -1193,7 +1241,7 @@
     const oldText = btn.textContent;
     btn.disabled = true;
     let elapsed = 0;
-    btn.textContent = '识别中... 0s';
+    btn.textContent = `识别中... 0s`;
     const elapsedTimer = setInterval(() => {
       elapsed++;
       btn.textContent = `识别中... ${elapsed}s`;
@@ -1209,37 +1257,61 @@
 只输出纯JSON（不要markdown、不要解释）：
 {"name":"食物名","weight":"份量如3块(45g)","cal":数值,"protein":数值,"carb":数值,"fat":数值,"alcohol":0或1,"slot":"","note":"简短依据"}`;
 
-      const input = [{ type: 'text', text: prompt }];
-      if (pendingPhoto) {
-        input.push({
-          type: 'image',
-          data: pendingPhoto.aiBase64,
-          mime_type: pendingPhoto.mimeType || 'image/jpeg'
+      let data;
+      if (cfg.provider === 'gemini') {
+        const input = [{ type: 'text', text: prompt }];
+        if (pendingPhoto) {
+          input.push({
+            type: 'image',
+            data: pendingPhoto.aiBase64,
+            mime_type: pendingPhoto.mimeType || 'image/jpeg'
+          });
+        }
+        const resp = await fetch(cfg.endpoint, {
+          method: 'POST',
+          signal: controller.signal,
+          headers: {
+            'x-goog-api-key': apiKey,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            model: cfg.model,
+            input,
+            generation_config: { thinking_level: 'low' }
+          })
         });
+        data = await resp.json();
+        if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+      } else {
+        // OpenAI-compatible Vision API (Zhipu GLM-4V-Flash / Qwen-VL / SiliconFlow / Custom)
+        if (!cfg.endpoint || !cfg.model) {
+          throw new Error('请先在设置里填写接口地址和模型名称');
+        }
+        const content = [{ type: 'text', text: prompt }];
+        if (pendingPhoto) {
+          content.push({
+            type: 'image_url',
+            image_url: { url: `data:${pendingPhoto.mimeType || 'image/jpeg'};base64,${pendingPhoto.aiBase64}` }
+          });
+        }
+        const resp = await fetch(cfg.endpoint, {
+          method: 'POST',
+          signal: controller.signal,
+          headers: {
+            'Authorization': `Bearer ${apiKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            model: cfg.model,
+            messages: [{ role: 'user', content }],
+            temperature: 0.2
+          })
+        });
+        data = await resp.json();
+        if (!resp.ok) throw new Error(data?.error?.message || data?.msg || `HTTP ${resp.status}`);
       }
 
-      const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
-        method: 'POST',
-        signal: controller.signal,
-        headers: {
-          'x-goog-api-key': apiKey,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          model: 'gemini-4-hydrogen',
-          input,
-          generation_config: {
-            thinking_level: 'low'
-          }
-        })
-      });
-
-      const data = await resp.json();
-      if (!resp.ok) {
-        throw new Error(data?.error?.message || `HTTP ${resp.status}`);
-      }
-
-      // Robust text extraction across Interactions REST (steps / outputs) & SDK-style shapes
+      // Robust text extraction across OpenAI-compatible & Gemini Interactions shapes
       const collectedTexts = [];
       const collectText = (node) => {
         if (!node) return;
@@ -1254,12 +1326,15 @@
         if (typeof node === 'object') {
           if (typeof node.text === 'string' && node.text.trim()) collectedTexts.push(node.text);
           if (typeof node.output_text === 'string' && node.output_text.trim()) collectedTexts.push(node.output_text);
-          if (node.content) collectText(node.content);
+          if (typeof node.content === 'string' && node.content.trim()) collectedTexts.push(node.content);
+          else if (node.content) collectText(node.content);
+          if (node.message) collectText(node.message);
           if (node.parts) collectText(node.parts);
           if (node.output) collectText(node.output);
           if (node.response) collectText(node.response);
         }
       };
+      if (Array.isArray(data.choices)) collectText(data.choices);
       if (data.output_text) collectText(data.output_text);
       if (Array.isArray(data.outputs)) collectText(data.outputs);
       if (Array.isArray(data.steps)) collectText(data.steps);
@@ -1658,6 +1733,16 @@
 
     // Settings Modal
     const modal = document.getElementById('settingsModal');
+    const syncProviderUI = () => {
+      const p = document.getElementById('setAiProvider').value;
+      const preset = AI_PROVIDERS[p] || AI_PROVIDERS.zhipu;
+      document.getElementById('aiProviderGuide').textContent = preset.guide;
+      const isCustom = p === 'custom';
+      document.getElementById('aiEndpointField').hidden = !isCustom;
+      document.getElementById('aiModelField').hidden = !isCustom;
+    };
+    document.getElementById('setAiProvider').addEventListener('change', syncProviderUI);
+
     const openSettings = () => {
       document.getElementById('setCalTrain').value = store.settings.calTrain;
       document.getElementById('setCalRest').value = store.settings.calRest;
@@ -1665,8 +1750,13 @@
       document.getElementById('setWater').value = store.settings.water;
       document.getElementById('setSteps').value = store.settings.steps;
       document.getElementById('setGoalWeight').value = store.settings.goalWeight;
-      document.getElementById('setGeminiKey').value = store.settings.geminiKey || '';
+      const activeProvider = store.settings.aiProvider || (store.settings.geminiKey ? 'gemini' : 'zhipu');
+      document.getElementById('setAiProvider').value = activeProvider;
+      document.getElementById('setAiApiKey').value = store.settings.aiApiKey || (activeProvider === 'gemini' ? store.settings.geminiKey : '') || '';
+      document.getElementById('setAiEndpoint').value = store.settings.aiEndpoint || '';
+      document.getElementById('setAiModel').value = store.settings.aiModel || '';
       document.getElementById('setSaveThumbs').checked = store.settings.saveThumbs !== false;
+      syncProviderUI();
       modal.hidden = false;
     };
     document.getElementById('settingsBtn').addEventListener('click', openSettings);
@@ -1681,12 +1771,18 @@
       store.settings.water = Number(document.getElementById('setWater').value) || 2500;
       store.settings.steps = Number(document.getElementById('setSteps').value) || 8500;
       store.settings.goalWeight = Number(document.getElementById('setGoalWeight').value) || 77.5;
-      store.settings.geminiKey = document.getElementById('setGeminiKey').value.trim();
+      const p = document.getElementById('setAiProvider').value;
+      const key = document.getElementById('setAiApiKey').value.trim();
+      store.settings.aiProvider = p;
+      store.settings.aiApiKey = key;
+      if (p === 'gemini') store.settings.geminiKey = key;
+      store.settings.aiEndpoint = document.getElementById('setAiEndpoint').value.trim();
+      store.settings.aiModel = document.getElementById('setAiModel').value.trim();
       store.settings.saveThumbs = document.getElementById('setSaveThumbs').checked;
       saveStore();
       modal.hidden = true;
       renderAll();
-      showToast('目标与 AI 设置已保存');
+      showToast(`已保存设置（${AI_PROVIDERS[p]?.label || p}）`);
     });
 
     // Smart food photo upload & brand search events
