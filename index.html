@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>薄肌打卡台 · 190cm / 40岁 专属训练与饮食助手</title>
-  <link rel="stylesheet" href="styles.css?v=18" />
+  <link rel="stylesheet" href="styles.css?v=19" />
 </head>
 <body>
   <div class="app-shell">
@@ -610,22 +610,24 @@
   <div class="modal-backdrop" id="demoModal" hidden>
     <div class="modal demo-modal">
       <div class="modal-head">
-        <h3 id="demoModalTitle">真人动作教学</h3>
+        <h3 id="demoModalTitle">动作示范</h3>
         <button class="icon-btn" id="closeDemoModalBtn">✕</button>
       </div>
-      <p class="demo-sub-note">已按动作名称精准匹配搜索，一键直达国内高速真人慢动作教学：</p>
-      <div class="demo-video-grid">
+      <div class="cartoon-stage" id="demoCartoonStage"></div>
+      <div class="demo-steps" id="demoSteps"></div>
+      <p class="demo-sub-note" style="margin:6px 0 8px;">想看真人慢动作细节？一键直达国内教学：</p>
+      <div class="demo-video-grid compact">
         <a class="demo-platform-btn bili" id="demoVideoBili" href="#" target="_blank" rel="noopener noreferrer">
-          <strong>▶ B 站真人教学</strong>
-          <small>慢动作细节 / 呼吸讲解</small>
+          <strong>▶ B 站</strong>
+          <small>慢动作教学</small>
         </a>
         <a class="demo-platform-btn douyin" id="demoVideoDouyin" href="#" target="_blank" rel="noopener noreferrer">
-          <strong>♪ 抖音真人示范</strong>
-          <small>15–30 秒直观跟练</small>
+          <strong>♪ 抖音</strong>
+          <small>短视频跟练</small>
         </a>
         <a class="demo-platform-btn xhs" id="demoVideoXhs" href="#" target="_blank" rel="noopener noreferrer">
-          <strong>📕 小红书动作图解</strong>
-          <small>发力点 / 常见错误对比</small>
+          <strong>📕 小红书</strong>
+          <small>图解纠错</small>
         </a>
       </div>
       <div class="demo-custom-link" id="demoCustomLinkWrap" hidden>
@@ -633,7 +635,6 @@
           ⭐ 打开我收藏的示范视频 ↗
         </a>
       </div>
-      <div class="demo-steps" id="demoSteps"></div>
       <details class="demo-bind-details">
         <summary>+ 绑定我收藏的真人教学链接（可选）</summary>
         <div class="demo-bind-row">
@@ -657,6 +658,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=18"></script>
+  <script src="app.js?v=19"></script>
 </body>
 </html>

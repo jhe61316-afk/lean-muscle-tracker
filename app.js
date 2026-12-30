@@ -1057,124 +1057,296 @@
   }
 
   function buildDemoSvg(kind) {
-    const head = 'fill="#0a0e13" stroke="#38bdf8" stroke-width="3.5"';
-    const bone = 'stroke="#e2e8f0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"';
-    const accent = 'stroke="#22c55e" stroke-width="5" stroke-linecap="round" fill="none"';
-    const bar = 'stroke="#64748b" stroke-width="5" stroke-linecap="round"';
+    // High-craft two-panel athletic cartoon illustration: Left = ① 起始, Right = ② 发力顶峰
+    const muscleLabel = {
+      pull: '背阔肌 / 二头',
+      hang: '肩袖 / 脊柱减压',
+      push: '胸大肌 / 三头',
+      pike: '三角肌前中束',
+      squat: '股四头肌 / 臀部',
+      lunge: '臀腿单侧稳定',
+      hinge: '臀大肌 / 腘绳肌',
+      row: '中上背 / 菱形肌',
+      raise: '三角肌 / 手臂',
+      core: '腹直肌 / 下腹',
+      plank: '核心 / 腹横肌',
+      walk: '心肺 / 下肢肌群'
+    }[kind] || '核心肌群';
 
-    const map = {
+    const skin = '#f1c27d';
+    const hair = '#1e293b';
+    const shirt = '#334155';
+    const shorts = '#0f172a';
+    const hi = '#22c55e';
+    const hiSoft = 'rgba(34,197,94,0.28)';
+    const equip = '#64748b';
+    const arrow = '#38bdf8';
+
+    const panelFrame = (x, label) => `
+      <rect x="${x}" y="6" width="166" height="164" rx="14" fill="#161f2e" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+      <rect x="${x + 10}" y="14" width="52" height="18" rx="9" fill="rgba(56,189,248,0.16)"/>
+      <text x="${x + 36}" y="27" text-anchor="middle" fill="#7dd3fc" font-size="10" font-weight="700">${label}</text>
+    `;
+
+    const midArrow = `
+      <circle cx="180" cy="88" r="11" fill="#0f172a" stroke="${hi}" stroke-width="1.5"/>
+      <path d="M175 88h9M181 84l4 4-4 4" stroke="${hi}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    `;
+
+    const face = (cx, cy, r = 9.5) => `
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="${skin}"/>
+      <path d="M${cx - r} ${cy - 2}a${r} ${r} 0 0 1 ${r * 2} 0c-3-3-7-4-10-4s-7 1-10 4z" fill="${hair}"/>
+      <circle cx="${cx + 3}" cy="${cy + 1}" r="1.1" fill="#0f172a"/>
+    `;
+
+    const panels = {
       pull: `
-        <line x1="50" y1="24" x2="190" y2="24" ${bar}/>
-        <g class="anim-pull">
-          <line x1="88" y1="26" x2="104" y2="68" ${accent}/>
-          <line x1="152" y1="26" x2="136" y2="68" ${accent}/>
-          <circle cx="120" cy="54" r="10" ${head}/>
-          <line x1="120" y1="64" x2="120" y2="112" ${bone}/>
-          <line x1="120" y1="112" x2="106" y2="152" ${bone}/>
-          <line x1="120" y1="112" x2="134" y2="152" ${bone}/>
-        </g>`,
+        ${panelFrame(4, '① 起始')}
+        <line x1="28" y1="42" x2="146" y2="42" stroke="${equip}" stroke-width="5" stroke-linecap="round"/>
+        <path d="M58 44 L76 82 M116 44 L98 82" stroke="${skin}" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="58" cy="43" r="4.5" fill="${skin}"/><circle cx="116" cy="43" r="4.5" fill="${skin}"/>
+        ${face(87, 68, 9)}
+        <rect x="74" y="79" width="26" height="36" rx="8" fill="${shirt}"/>
+        <rect x="73" y="84" width="6" height="22" rx="3" fill="${hi}" opacity="0.5"/>
+        <rect x="95" y="84" width="6" height="22" rx="3" fill="${hi}" opacity="0.5"/>
+        <rect x="75" y="112" width="24" height="16" rx="5" fill="${shorts}"/>
+        <path d="M81 128 L79 156 M93 128 L95 156" stroke="${skin}" stroke-width="7.5" stroke-linecap="round"/>
+        <path d="M138 110 L138 66 M133 73 L138 66 L143 73" stroke="${arrow}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+        ${panelFrame(190, '② 顶峰')}
+        <line x1="214" y1="42" x2="332" y2="42" stroke="${equip}" stroke-width="5" stroke-linecap="round"/>
+        <path d="M244 44 L238 66 L260 60 M302 44 L308 66 L286 60" stroke="${skin}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="244" cy="43" r="4.5" fill="${skin}"/><circle cx="302" cy="43" r="4.5" fill="${skin}"/>
+        ${face(273, 35, 9)}
+        <rect x="259" y="48" width="28" height="38" rx="9" fill="${shirt}"/>
+        <rect x="257" y="54" width="8" height="26" rx="4" fill="${hi}"/>
+        <rect x="281" y="54" width="8" height="26" rx="4" fill="${hi}"/>
+        <rect x="261" y="83" width="24" height="16" rx="5" fill="${shorts}"/>
+        <path d="M267 99 L265 130 M279 99 L281 130" stroke="${skin}" stroke-width="7.5" stroke-linecap="round"/>
+        <text x="273" y="156" text-anchor="middle" fill="${hi}" font-size="10" font-weight="600">下巴过杠 · 背肌夹紧</text>
+      `,
       hang: `
-        <line x1="50" y1="26" x2="190" y2="26" ${bar}/>
-        <g class="anim-pulse">
-          <line x1="92" y1="28" x2="108" y2="70" ${accent}/>
-          <line x1="148" y1="28" x2="132" y2="70" ${accent}/>
-          <circle cx="120" cy="58" r="10" ${head}/>
-          <line x1="120" y1="68" x2="120" y2="118" ${bone}/>
-          <line x1="120" y1="118" x2="110" y2="160" ${bone}/>
-          <line x1="120" y1="118" x2="130" y2="160" ${bone}/>
-          <text x="120" y="178" text-anchor="middle" fill="#4ade80" font-size="11">沉肩静挂 · 保持呼吸</text>
-        </g>`,
+        ${panelFrame(4, '① 放松')}
+        <line x1="28" y1="42" x2="146" y2="42" stroke="${equip}" stroke-width="5" stroke-linecap="round"/>
+        <path d="M62 44 L76 76 M112 44 L98 76" stroke="${skin}" stroke-width="8" stroke-linecap="round"/>
+        ${face(87, 74, 9)}
+        <rect x="74" y="84" width="26" height="34" rx="8" fill="${shirt}"/>
+        <rect x="75" y="115" width="24" height="15" rx="5" fill="${shorts}"/>
+        <path d="M81 130 L80 156 M93 130 L94 156" stroke="${skin}" stroke-width="7.5" stroke-linecap="round"/>
+        <text x="87" y="166" text-anchor="middle" fill="#94a3b8" font-size="9.5">肩部自然拉长</text>
+
+        ${panelFrame(190, '② 沉肩')}
+        <line x1="214" y1="42" x2="332" y2="42" stroke="${equip}" stroke-width="5" stroke-linecap="round"/>
+        <path d="M248 44 L260 66 M298 44 L286 66" stroke="${skin}" stroke-width="8" stroke-linecap="round"/>
+        ${face(273, 56, 9)}
+        <rect x="260" y="66" width="26" height="36" rx="8" fill="${shirt}"/>
+        <ellipse cx="261" cy="74" rx="5" ry="9" fill="${hi}"/>
+        <ellipse cx="285" cy="74" rx="5" ry="9" fill="${hi}"/>
+        <rect x="261" y="99" width="24" height="15" rx="5" fill="${shorts}"/>
+        <path d="M267 114 L266 142 M279 114 L280 142" stroke="${skin}" stroke-width="7.5" stroke-linecap="round"/>
+        <path d="M316 62 L316 86 M311 80 L316 86 L321 80" stroke="${arrow}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <text x="273" y="160" text-anchor="middle" fill="${hi}" font-size="9.5" font-weight="600">下沉锁肩 · 保持呼吸</text>
+      `,
       push: `
-        <line x1="35" y1="148" x2="205" y2="148" ${bar}/>
-        <g class="anim-push">
-          <circle cx="72" cy="96" r="10" ${head}/>
-          <line x1="82" y1="102" x2="185" y2="142" ${bone}/>
-          <line x1="96" y1="110" x2="96" y2="146" ${accent}/>
-        </g>`,
+        ${panelFrame(4, '① 支撑')}
+        <line x1="20" y1="142" x2="154" y2="142" stroke="${equip}" stroke-width="4" stroke-linecap="round"/>
+        <path d="M56 106 L54 140" stroke="${skin}" stroke-width="8" stroke-linecap="round"/>
+        <line x1="48" y1="98" x2="132" y2="134" stroke="${shirt}" stroke-width="17" stroke-linecap="round"/>
+        <line x1="100" y1="120" x2="136" y2="136" stroke="${shorts}" stroke-width="14" stroke-linecap="round"/>
+        <path d="M132 135 L146 138" stroke="${skin}" stroke-width="7" stroke-linecap="round"/>
+        ${face(38, 86, 9)}
+        <path d="M84 68 L84 96 M79 90 L84 96 L89 90" stroke="${arrow}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+        ${panelFrame(190, '② 贴地')}
+        <line x1="206" y1="142" x2="340" y2="142" stroke="${equip}" stroke-width="4" stroke-linecap="round"/>
+        <path d="M242 126 L232 130 L244 140" stroke="${skin}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <line x1="234" y1="124" x2="318" y2="136" stroke="${shirt}" stroke-width="17" stroke-linecap="round"/>
+        <ellipse cx="246" cy="126" rx="12" ry="6" fill="${hi}"/>
+        <line x1="286" y1="131" x2="322" y2="137" stroke="${shorts}" stroke-width="14" stroke-linecap="round"/>
+        ${face(222, 118, 9)}
+        <path d="M268 106 L268 78 M263 84 L268 78 L273 84" stroke="${hi}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <text x="273" y="160" text-anchor="middle" fill="${hi}" font-size="10" font-weight="600">核心绷直 · 胸肌发力推起</text>
+      `,
       pike: `
-        <line x1="35" y1="150" x2="205" y2="150" ${bar}/>
-        <g class="anim-squat">
-          <circle cx="76" cy="96" r="9" ${head}/>
-          <line x1="86" y1="90" x2="125" y2="54" ${bone}/>
-          <line x1="125" y1="54" x2="178" y2="146" ${bone}/>
-          <line x1="92" y1="96" x2="86" y2="148" ${accent}/>
-        </g>`,
+        ${panelFrame(4, '① 倒 V')}
+        <line x1="20" y1="146" x2="154" y2="146" stroke="${equip}" stroke-width="4" stroke-linecap="round"/>
+        <path d="M46 144 L54 102 L96 64 L134 144" stroke="${shirt}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M96 64 L134 144" stroke="${shorts}" stroke-width="13" stroke-linecap="round"/>
+        <path d="M54 102 L44 144" stroke="${skin}" stroke-width="8" stroke-linecap="round"/>
+        ${face(44, 114, 8.5)}
+        <circle cx="56" cy="100" r="7" fill="${hi}"/>
+
+        ${panelFrame(190, '② 落头')}
+        <line x1="206" y1="146" x2="340" y2="146" stroke="${equip}" stroke-width="4" stroke-linecap="round"/>
+        <path d="M236 122 L282 70 L322 144" stroke="${shirt}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M282 70 L322 144" stroke="${shorts}" stroke-width="13" stroke-linecap="round"/>
+        <path d="M238 122 L222 134 L238 144" stroke="${skin}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        ${face(228, 134, 8.5)}
+        <circle cx="242" cy="118" r="8" fill="${hi}"/>
+        <path d="M266 64 L250 86" stroke="${arrow}" stroke-width="2.5" stroke-linecap="round"/>
+        <text x="273" y="162" text-anchor="middle" fill="${hi}" font-size="9.5" font-weight="600">肩前中束发力撑宽</text>
+      `,
       squat: `
-        <line x1="45" y1="160" x2="195" y2="160" ${bar}/>
-        <g class="anim-squat">
-          <circle cx="120" cy="48" r="10" ${head}/>
-          <line x1="120" y1="58" x2="120" y2="104" ${bone}/>
-          <line x1="120" y1="68" x2="154" y2="86" ${accent}/>
-          <line x1="120" y1="104" x2="96" y2="132" ${bone}/>
-          <line x1="96" y1="132" x2="102" y2="156" ${bone}/>
-          <line x1="120" y1="104" x2="144" y2="132" ${bone}/>
-          <line x1="144" y1="132" x2="138" y2="156" ${bone}/>
-        </g>`,
+        ${panelFrame(4, '① 站姿')}
+        <line x1="24" y1="148" x2="150" y2="148" stroke="${equip}" stroke-width="4" stroke-linecap="round"/>
+        ${face(86, 48, 9.5)}
+        <rect x="74" y="60" width="24" height="36" rx="8" fill="${shirt}"/>
+        <rect x="74" y="92" width="24" height="22" rx="6" fill="${shorts}"/>
+        <path d="M80 112 L78 145 M92 112 L94 145" stroke="${skin}" stroke-width="9" stroke-linecap="round"/>
+        <path d="M98 70 L122 80" stroke="${skin}" stroke-width="7" stroke-linecap="round"/>
+        <path d="M132 76 L132 108 M127 102 L132 108 L137 102" stroke="${arrow}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+        ${panelFrame(190, '② 蹲底')}
+        <line x1="210" y1="148" x2="336" y2="148" stroke="${equip}" stroke-width="4" stroke-linecap="round"/>
+        ${face(268, 72, 9.5)}
+        <path d="M262 84 L248 114" stroke="${shirt}" stroke-width="22" stroke-linecap="round"/>
+        <path d="M248 114 L290 114" stroke="${shorts}" stroke-width="18" stroke-linecap="round"/>
+        <rect x="252" y="106" width="38" height="12" rx="6" fill="${hi}"/>
+        <path d="M290 114 L286 146" stroke="${skin}" stroke-width="9" stroke-linecap="round"/>
+        <path d="M262 86 L306 90" stroke="${skin}" stroke-width="7" stroke-linecap="round"/>
+        <text x="273" y="162" text-anchor="middle" fill="${hi}" font-size="9.5" font-weight="600">大腿平行地面 · 挺胸坐臀</text>
+      `,
       lunge: `
-        <line x1="35" y1="158" x2="205" y2="158" ${bar}/>
-        <g class="anim-squat">
-          <circle cx="120" cy="48" r="10" ${head}/>
-          <line x1="120" y1="58" x2="116" y2="102" ${bone}/>
-          <line x1="116" y1="102" x2="82" y2="128" ${accent}/>
-          <line x1="82" y1="128" x2="82" y2="156" ${accent}/>
-          <line x1="116" y1="102" x2="154" y2="132" ${bone}/>
-          <line x1="154" y1="132" x2="176" y2="154" ${bone}/>
-        </g>`,
+        ${panelFrame(4, '① 前后站')}
+        <line x1="20" y1="148" x2="154" y2="148" stroke="${equip}" stroke-width="4" stroke-linecap="round"/>
+        <rect x="116" y="120" width="28" height="28" rx="4" fill="#2a3547" stroke="${equip}"/>
+        ${face(78, 48, 9.5)}
+        <rect x="66" y="60" width="24" height="36" rx="8" fill="${shirt}"/>
+        <path d="M74 96 L64 145 M84 96 L124 120" stroke="${skin}" stroke-width="8.5" stroke-linecap="round"/>
+        <path d="M40 78 L40 110 M35 104 L40 110 L45 104" stroke="${arrow}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+        ${panelFrame(190, '② 下沉')}
+        <line x1="206" y1="148" x2="340" y2="148" stroke="${equip}" stroke-width="4" stroke-linecap="round"/>
+        <rect x="302" y="120" width="28" height="28" rx="4" fill="#2a3547" stroke="${equip}"/>
+        ${face(262, 66, 9.5)}
+        <path d="M260 78 L254 112" stroke="${shirt}" stroke-width="22" stroke-linecap="round"/>
+        <path d="M254 112 L226 116 L228 145" stroke="${hi}" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M254 112 L286 132 L310 120" stroke="${skin}" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <text x="273" y="162" text-anchor="middle" fill="${hi}" font-size="9.5" font-weight="600">前腿垂直蹬起 · 膝不内扣</text>
+      `,
       hinge: `
-        <line x1="40" y1="160" x2="200" y2="160" ${bar}/>
-        <line x1="110" y1="105" x2="106" y2="158" ${bone}/>
-        <line x1="110" y1="105" x2="128" y2="158" ${bone}/>
-        <g class="anim-hinge">
-          <line x1="110" y1="105" x2="110" y2="62" ${bone}/>
-          <circle cx="110" cy="50" r="10" ${head}/>
-          <line x1="110" y1="68" x2="144" y2="104" ${accent}/>
-        </g>`,
-      core: `
-        <line x1="55" y1="24" x2="185" y2="24" ${bar}/>
-        <line x1="94" y1="26" x2="110" y2="62" ${bone}/>
-        <line x1="146" y1="26" x2="130" y2="62" ${bone}/>
-        <circle cx="120" cy="52" r="9" ${head}/>
-        <line x1="120" y1="61" x2="120" y2="96" ${bone}/>
-        <g class="anim-leglift">
-          <line x1="120" y1="92" x2="120" y2="150" ${accent}/>
-        </g>`,
-      plank: `
-        <line x1="35" y1="144" x2="205" y2="144" ${bar}/>
-        <g class="anim-pulse">
-          <circle cx="66" cy="108" r="9" ${head}/>
-          <line x1="76" y1="112" x2="182" y2="136" ${accent}/>
-          <line x1="88" y1="116" x2="88" y2="142" ${bone}/>
-          <text x="120" y="166" text-anchor="middle" fill="#4ade80" font-size="11">夹臀收腹 · 保持一条直线</text>
-        </g>`,
-      raise: `
-        <line x1="45" y1="162" x2="195" y2="162" ${bar}/>
-        <circle cx="120" cy="48" r="10" ${head}/>
-        <line x1="120" y1="58" x2="120" y2="112" ${bone}/>
-        <line x1="120" y1="112" x2="108" y2="160" ${bone}/>
-        <line x1="120" y1="112" x2="132" y2="160" ${bone}/>
-        <g class="anim-raise-l"><line x1="112" y1="68" x2="104" y2="112" ${accent}/></g>
-        <g class="anim-raise-r"><line x1="128" y1="68" x2="136" y2="112" ${accent}/></g>`,
+        ${panelFrame(4, '① 屈髋')}
+        <line x1="20" y1="148" x2="154" y2="148" stroke="${equip}" stroke-width="4" stroke-linecap="round"/>
+        <path d="M74 102 L80 146" stroke="${skin}" stroke-width="9" stroke-linecap="round"/>
+        <path d="M74 102 L114 78" stroke="${shirt}" stroke-width="20" stroke-linecap="round"/>
+        <rect x="68" y="96" width="16" height="26" rx="6" fill="${hi}" opacity="0.9"/>
+        <path d="M110 82 L114 116" stroke="${skin}" stroke-width="7.5" stroke-linecap="round"/>
+        <circle cx="114" cy="122" r="7" fill="${equip}"/>
+        ${face(124, 68, 9)}
+        <path d="M52 100 L34 100 M40 95 L34 100 L40 105" stroke="${arrow}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+        ${panelFrame(190, '② 夹臀')}
+        <line x1="206" y1="148" x2="340" y2="148" stroke="${equip}" stroke-width="4" stroke-linecap="round"/>
+        ${face(273, 48, 9.5)}
+        <rect x="261" y="60" width="24" height="36" rx="8" fill="${shirt}"/>
+        <rect x="259" y="90" width="28" height="20" rx="6" fill="${hi}"/>
+        <path d="M268 108 L266 146 M280 108 L282 146" stroke="${skin}" stroke-width="9" stroke-linecap="round"/>
+        <path d="M285 72 L308 92" stroke="${skin}" stroke-width="7.5" stroke-linecap="round"/>
+        <circle cx="313" cy="95" r="7" fill="${hi}"/>
+        <text x="273" y="162" text-anchor="middle" fill="${hi}" font-size="9.5" font-weight="600">背打直 · 臀部爆发锁顶</text>
+      `,
       row: `
-        <line x1="35" y1="160" x2="205" y2="160" ${bar}/>
-        <circle cx="120" cy="62" r="10" ${head}/>
-        <line x1="120" y1="72" x2="120" y2="116" ${bone}/>
-        <line x1="120" y1="116" x2="96" y2="156" ${bone}/>
-        <line x1="120" y1="116" x2="142" y2="156" ${bone}/>
-        <g class="anim-row">
-          <line x1="120" y1="80" x2="176" y2="88" ${accent}/>
-          <circle cx="176" cy="88" r="5" fill="#22c55e"/>
-        </g>`,
+        ${panelFrame(4, '① 前伸')}
+        <line x1="20" y1="148" x2="154" y2="148" stroke="${equip}" stroke-width="4" stroke-linecap="round"/>
+        ${face(64, 58, 9.5)}
+        <rect x="52" y="70" width="24" height="38" rx="8" fill="${shirt}"/>
+        <path d="M64 108 L114 140" stroke="${shorts}" stroke-width="14" stroke-linecap="round"/>
+        <path d="M74 82 L126 88" stroke="${skin}" stroke-width="8" stroke-linecap="round"/>
+        <line x1="128" y1="88" x2="150" y2="88" stroke="${equip}" stroke-width="4"/>
+        <path d="M122 68 L94 68 M100 63 L94 68 L100 73" stroke="${arrow}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+        ${panelFrame(190, '② 夹背')}
+        <line x1="206" y1="148" x2="340" y2="148" stroke="${equip}" stroke-width="4" stroke-linecap="round"/>
+        ${face(252, 58, 9.5)}
+        <rect x="240" y="70" width="26" height="38" rx="8" fill="${shirt}"/>
+        <rect x="236" y="76" width="10" height="24" rx="5" fill="${hi}"/>
+        <path d="M252 108 L300 140" stroke="${shorts}" stroke-width="14" stroke-linecap="round"/>
+        <path d="M262 82 L238 92 L276 92" stroke="${skin}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <line x1="278" y1="92" x2="334" y2="92" stroke="${equip}" stroke-width="4"/>
+        <text x="273" y="162" text-anchor="middle" fill="${hi}" font-size="9.5" font-weight="600">手肘贴身 · 挤压肩胛 1 秒</text>
+      `,
+      raise: `
+        ${panelFrame(4, '① 自然垂')}
+        ${face(87, 50, 9.5)}
+        <rect x="73" y="62" width="28" height="42" rx="9" fill="${shirt}"/>
+        <rect x="74" y="102" width="26" height="22" rx="6" fill="${shorts}"/>
+        <path d="M80 124 L78 152 M94 124 L96 152" stroke="${skin}" stroke-width="8.5" stroke-linecap="round"/>
+        <path d="M70 72 L60 112 M104 72 L114 112" stroke="${skin}" stroke-width="7.5" stroke-linecap="round"/>
+        <circle cx="58" cy="116" r="5" fill="${equip}"/><circle cx="116" cy="116" r="5" fill="${equip}"/>
+
+        ${panelFrame(190, '② 平举')}
+        ${face(273, 50, 9.5)}
+        <rect x="259" y="62" width="28" height="42" rx="9" fill="${shirt}"/>
+        <circle cx="256" cy="68" r="8" fill="${hi}"/><circle cx="290" cy="68" r="8" fill="${hi}"/>
+        <rect x="260" y="102" width="26" height="22" rx="6" fill="${shorts}"/>
+        <path d="M266 124 L264 152 M280 124 L282 152" stroke="${skin}" stroke-width="8.5" stroke-linecap="round"/>
+        <path d="M254 68 L216 74 M292 68 L330 74" stroke="${skin}" stroke-width="7.5" stroke-linecap="round"/>
+        <circle cx="212" cy="75" r="5.5" fill="${hi}"/><circle cx="334" cy="75" r="5.5" fill="${hi}"/>
+        <text x="273" y="164" text-anchor="middle" fill="${hi}" font-size="9.5" font-weight="600">沉肩不借力 · 顶峰停 1 秒</text>
+      `,
+      core: `
+        ${panelFrame(4, '① 悬垂')}
+        <line x1="34" y1="38" x2="140" y2="38" stroke="${equip}" stroke-width="5" stroke-linecap="round"/>
+        <path d="M64 40 L76 68 M110 40 L98 68" stroke="${skin}" stroke-width="7.5" stroke-linecap="round"/>
+        ${face(87, 60, 8.5)}
+        <rect x="76" y="70" width="22" height="34" rx="7" fill="${shirt}"/>
+        <path d="M84 104 L84 148 M92 104 L92 148" stroke="${skin}" stroke-width="7.5" stroke-linecap="round"/>
+        <path d="M114 140 C128 122 128 106 116 94" stroke="${arrow}" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+
+        ${panelFrame(190, '② 卷腿')}
+        <line x1="220" y1="38" x2="326" y2="38" stroke="${equip}" stroke-width="5" stroke-linecap="round"/>
+        <path d="M250 40 L262 68 M296 40 L284 68" stroke="${skin}" stroke-width="7.5" stroke-linecap="round"/>
+        ${face(273, 60, 8.5)}
+        <rect x="262" y="70" width="22" height="34" rx="7" fill="${shirt}"/>
+        <rect x="264" y="78" width="18" height="20" rx="5" fill="${hi}"/>
+        <path d="M274 102 L320 96" stroke="${skin}" stroke-width="9" stroke-linecap="round"/>
+        <text x="273" y="156" text-anchor="middle" fill="${hi}" font-size="9.5" font-weight="600">卷骨盆向上 · 慢放不荡</text>
+      `,
+      plank: `
+        ${panelFrame(4, '① 对位')}
+        <line x1="20" y1="138" x2="154" y2="138" stroke="${equip}" stroke-width="4" stroke-linecap="round"/>
+        <path d="M52 108 L46 135 L66 135" stroke="${skin}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <line x1="50" y1="104" x2="136" y2="132" stroke="${shirt}" stroke-width="16" stroke-linecap="round"/>
+        <rect x="74" y="108" width="28" height="12" rx="6" fill="${hi}" opacity="0.65"/>
+        ${face(34, 96, 8.5)}
+        <text x="87" y="160" text-anchor="middle" fill="#94a3b8" font-size="9.5">肘尖在肩正下方</text>
+
+        ${panelFrame(190, '② 强力保持')}
+        <line x1="206" y1="138" x2="340" y2="138" stroke="${equip}" stroke-width="4" stroke-linecap="round"/>
+        <path d="M238 108 L232 135 L252 135" stroke="${skin}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <line x1="236" y1="104" x2="322" y2="132" stroke="${shirt}" stroke-width="16" stroke-linecap="round"/>
+        <rect x="258" y="107" width="34" height="13" rx="6" fill="${hi}"/>
+        ${face(220, 96, 8.5)}
+        <path d="M238 150 L316 150" stroke="${hi}" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="273" y="162" text-anchor="middle" fill="${hi}" font-size="9.5" font-weight="600">夹臀收腹 · 全程一条直线</text>
+      `,
       walk: `
-        <line x1="35" y1="158" x2="205" y2="158" ${bar}/>
-        <g class="anim-walk">
-          <circle cx="120" cy="52" r="10" ${head}/>
-          <line x1="120" y1="62" x2="120" y2="108" ${bone}/>
-          <line x1="120" y1="108" x2="98" y2="156" ${accent}/>
-          <line x1="120" y1="108" x2="142" y2="156" ${bone}/>
-        </g>`
+        ${panelFrame(4, '① 迈步')}
+        <line x1="20" y1="148" x2="154" y2="148" stroke="${equip}" stroke-width="4" stroke-linecap="round"/>
+        ${face(84, 48, 9.5)}
+        <rect x="73" y="60" width="22" height="36" rx="8" fill="${shirt}"/>
+        <path d="M84 96 L60 144 M84 96 L108 144" stroke="${skin}" stroke-width="8.5" stroke-linecap="round"/>
+        <path d="M84 72 L106 94 M84 72 L62 92" stroke="${skin}" stroke-width="7" stroke-linecap="round"/>
+
+        ${panelFrame(190, '② 推进')}
+        <line x1="206" y1="148" x2="340" y2="148" stroke="${equip}" stroke-width="4" stroke-linecap="round"/>
+        ${face(272, 48, 9.5)}
+        <rect x="261" y="60" width="22" height="36" rx="8" fill="${shirt}"/>
+        <path d="M272 96 L296 144 M272 96 L248 144" stroke="${hi}" stroke-width="8.5" stroke-linecap="round"/>
+        <path d="M272 72 L248 94 M272 72 L294 92" stroke="${skin}" stroke-width="7" stroke-linecap="round"/>
+        <path d="M220 56 L244 56 M238 51 L244 56 L238 61" stroke="${arrow}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <text x="273" y="162" text-anchor="middle" fill="${hi}" font-size="9.5" font-weight="600">轻松呼吸 · 保持心率 120+</text>
+      `
     };
-    const body = map[kind] || map.plank;
-    return `<svg viewBox="0 0 240 185" aria-label="动作动态示意">${body}</svg><div class="demo-caption">绿色线条为核心发力轨迹（循环演示）</div>`;
+
+    const body = panels[kind] || panels.plank;
+    return `
+      <svg viewBox="0 0 360 176" aria-label="双帧卡通动作示范">${body}${midArrow}</svg>
+      <div class="cartoon-legend">
+        <span><span class="lg-muscle">● 绿色高亮</span>：主发力部位</span>
+        <span>蓝箭头：运动方向</span>
+      </div>
+    `;
   }
 
   function buildDemoSteps(ex, kind) {
@@ -1205,7 +1377,8 @@
   function openExerciseDemo(ex) {
     activeDemoExId = ex.id;
     const kind = inferDemoKind(ex);
-    document.getElementById('demoModalTitle').textContent = `${ex.name} · 真人教学`;
+    document.getElementById('demoModalTitle').textContent = `${ex.name} · 动作示范`;
+    document.getElementById('demoCartoonStage').innerHTML = buildDemoSvg(kind);
     document.getElementById('demoSteps').innerHTML = buildDemoSteps(ex, kind);
 
     const cleanName = ex.name.replace(/（.*?）|\(.*?\)/g, '').replace(/\s*\/\s*.*/, '').trim();
