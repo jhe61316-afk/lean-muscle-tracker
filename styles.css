@@ -1744,13 +1744,14 @@ html, body {
 }
 
 .cf-cam-dot {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #fb923c, #ea580c);
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #27272a 0%, #141417 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   display: grid;
   place-items: center;
-  font-size: 15px;
 }
 
 .cf-thumb-wrap {
@@ -2094,16 +2095,29 @@ html, body {
 }
 
 .photo-placeholder .photo-icon {
-  width: 50px;
-  height: 50px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #fb923c, #ea580c);
-  color: #09090b;
-  font-size: 22px;
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #27272a 0%, #141417 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   display: grid;
   place-items: center;
-  box-shadow: 0 8px 20px rgba(249, 115, 22, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  margin-bottom: 2px;
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.48),
+    0 0 0 1px rgba(249, 115, 22, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  margin-bottom: 4px;
+}
+
+.pro-cam-svg {
+  width: 44px;
+  height: 44px;
+  display: block;
+}
+
+.pro-cam-svg.mini {
+  width: 22px;
+  height: 22px;
 }
 
 .photo-placeholder strong { font-size: 13px; color: var(--text); font-weight: 700; }
