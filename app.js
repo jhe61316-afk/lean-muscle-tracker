@@ -496,7 +496,7 @@
     { cat: 'other', name: '啤酒', unit: '1听500ml', cal: 215, protein: 2, carb: 18, fat: 0, alcohol: 1 }
   ];
 
-  let activeFoodCat = 'all';
+  let activeFoodCat = '';
   let foodLibQuery = '';
 
   // Built-in branded food lookup library (works offline without any API key)
@@ -1705,7 +1705,8 @@
       `).join('');
       catTabs.querySelectorAll('.food-cat-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          activeFoodCat = btn.dataset.cat;
+          // Clicking the active category again collapses the grid cleanly
+          activeFoodCat = activeFoodCat === btn.dataset.cat ? '' : btn.dataset.cat;
           renderDiet();
         });
       });
@@ -1713,6 +1714,15 @@
 
     const qGrid = document.getElementById('quickFoodGrid');
     const qStr = (foodLibQuery || '').trim().toLowerCase();
+
+    // Keep the page clean: stay collapsed when no category is picked and search is empty
+    if (!activeFoodCat && !qStr) {
+      qGrid.innerHTML = '';
+      qGrid.hidden = true;
+      return;
+    }
+    qGrid.hidden = false;
+
     const myLibItems = (store.myFoods || []).map(f => ({
       cat: 'mine',
       name: f.name,
@@ -1726,7 +1736,7 @@
     }));
     const pool = activeFoodCat === 'mine'
       ? myLibItems
-      : activeFoodCat === 'all'
+      : (!activeFoodCat || activeFoodCat === 'all')
         ? [...myLibItems, ...QUICK_FOODS]
         : QUICK_FOODS.filter(f => f.cat === activeFoodCat);
 
