@@ -359,27 +359,68 @@
     }
   ];
 
-  const QUICK_FOODS = [
-    { name: 'Nutri-Brex', cal: 53, protein: 1.8, carb: 10, fat: 0.2 },
-    { name: '无糖希腊酸奶', cal: 140, protein: 18, carb: 8, fat: 4 },
-    { name: '普通风味酸奶', cal: 135, protein: 4.5, carb: 19, fat: 4 },
-    { name: '水煮蛋', cal: 72, protein: 6.3, carb: 0.5, fat: 4.8 },
-    { name: '水煮蛋白', cal: 17, protein: 3.6, carb: 0.2, fat: 0 },
-    { name: '乳清蛋白粉', cal: 120, protein: 24, carb: 2, fat: 1.5 },
-    { name: '鸡胸肉', cal: 330, protein: 62, carb: 0, fat: 7 },
-    { name: '瘦牛肉', cal: 360, protein: 54, carb: 0, fat: 15 },
-    { name: '去皮鸡腿', cal: 370, protein: 52, carb: 0, fat: 16 },
-    { name: '虾仁/鱼肉', cal: 270, protein: 55, carb: 1, fat: 4 },
-    { name: '米饭', cal: 175, protein: 4, carb: 39, fat: 0.5 },
-    { name: '杂粮饭/红薯', cal: 150, protein: 4, carb: 33, fat: 0.8 },
-    { name: '炒蔬菜', cal: 110, protein: 4, carb: 10, fat: 6 },
-    { name: '咖喱饭(标准)', cal: 780, protein: 24, carb: 105, fat: 28 },
-    { name: '咖喱饭(控油多肉)', cal: 650, protein: 48, carb: 68, fat: 18 },
-    { name: '水果', cal: 85, protein: 0.5, carb: 22, fat: 0.3 },
-    { name: '坚果', cal: 95, protein: 3, carb: 3, fat: 8.5 },
-    { name: '啤酒', cal: 215, protein: 2, carb: 18, fat: 0, alcohol: 1 },
-    { name: '干红/威士忌', cal: 120, protein: 0, carb: 3, fat: 0, alcohol: 1 }
+  const FOOD_CATEGORIES = [
+    { id: 'all', label: '全部' },
+    { id: 'meat', label: '🥩 肉蛋海鲜' },
+    { id: 'veg', label: '🥦 蔬菜' },
+    { id: 'fruit', label: '🍎 水果' },
+    { id: 'carb', label: '🍚 主食粗粮' },
+    { id: 'dairy', label: '🥛 奶/饮品' },
+    { id: 'other', label: '🍱 餐食/酒水' }
   ];
+
+  const QUICK_FOODS = [
+    // 肉蛋海鲜 (meat)
+    { cat: 'meat', name: '鸡胸肉', unit: '约150g熟', cal: 248, protein: 46.5, carb: 0, fat: 5.3 },
+    { cat: 'meat', name: '瘦牛肉', unit: '约150g熟', cal: 270, protein: 40.5, carb: 0, fat: 11.3 },
+    { cat: 'meat', name: '去皮鸡腿', unit: '约150g熟', cal: 278, protein: 39, carb: 0, fat: 12 },
+    { cat: 'meat', name: '瘦猪肉', unit: '约150g熟', cal: 255, protein: 34, carb: 0, fat: 13 },
+    { cat: 'meat', name: '虾仁', unit: '约150g熟', cal: 150, protein: 31, carb: 0.5, fat: 1.8 },
+    { cat: 'meat', name: '鳕鱼/三文鱼', unit: '约150g熟', cal: 210, protein: 32, carb: 0, fat: 8.5 },
+    { cat: 'meat', name: '水煮蛋', unit: '1个', cal: 72, protein: 6.3, carb: 0.5, fat: 4.8 },
+    { cat: 'meat', name: '水煮蛋白', unit: '1个', cal: 17, protein: 3.6, carb: 0.2, fat: 0 },
+    { cat: 'meat', name: '水浸金枪鱼', unit: '1罐约100g', cal: 115, protein: 25, carb: 0, fat: 1.5 },
+    // 蔬菜 (veg)
+    { cat: 'veg', name: '西兰花', unit: '约150g', cal: 52, protein: 4.2, carb: 10, fat: 0.5 },
+    { cat: 'veg', name: '黄瓜', unit: '1根约150g', cal: 24, protein: 1.2, carb: 4.5, fat: 0.3 },
+    { cat: 'veg', name: '番茄', unit: '1个约150g', cal: 27, protein: 1.2, carb: 5.8, fat: 0.2 },
+    { cat: 'veg', name: '生菜/油麦菜', unit: '约150g', cal: 25, protein: 1.8, carb: 4, fat: 0.3 },
+    { cat: 'veg', name: '菠菜', unit: '约150g', cal: 35, protein: 4.2, carb: 5.4, fat: 0.5 },
+    { cat: 'veg', name: '香菇/菌菇', unit: '约100g', cal: 28, protein: 2.5, carb: 5, fat: 0.3 },
+    { cat: 'veg', name: '炒蔬菜(少油)', unit: '1盘', cal: 110, protein: 4, carb: 10, fat: 6 },
+    // 水果 (fruit)
+    { cat: 'fruit', name: '苹果', unit: '1个约180g', cal: 94, protein: 0.5, carb: 24.5, fat: 0.3 },
+    { cat: 'fruit', name: '香蕉', unit: '1根约120g', cal: 107, protein: 1.3, carb: 27, fat: 0.3 },
+    { cat: 'fruit', name: '蓝莓', unit: '约100g', cal: 57, protein: 0.7, carb: 14.5, fat: 0.3 },
+    { cat: 'fruit', name: '橙子/橘子', unit: '1个约150g', cal: 70, protein: 1.3, carb: 17.5, fat: 0.2 },
+    { cat: 'fruit', name: '草莓', unit: '约100g', cal: 32, protein: 0.7, carb: 7.7, fat: 0.3 },
+    { cat: 'fruit', name: '猕猴桃', unit: '1个约90g', cal: 55, protein: 1, carb: 13, fat: 0.5 },
+    // 主食粗粮 (carb)
+    { cat: 'carb', name: 'Nutri-Brex', unit: '1块15g', cal: 53, protein: 1.8, carb: 10, fat: 0.2 },
+    { cat: 'carb', name: '米饭', unit: '1碗150g熟', cal: 175, protein: 4, carb: 39, fat: 0.5 },
+    { cat: 'carb', name: '杂粮饭', unit: '1碗150g熟', cal: 165, protein: 4.5, carb: 35, fat: 0.8 },
+    { cat: 'carb', name: '燕麦片', unit: '约40g干', cal: 152, protein: 5.4, carb: 26, fat: 2.8 },
+    { cat: 'carb', name: '红薯', unit: '约150g', cal: 130, protein: 2, carb: 30, fat: 0.2 },
+    { cat: 'carb', name: '玉米', unit: '1根约150g', cal: 145, protein: 4.5, carb: 30, fat: 1.8 },
+    { cat: 'carb', name: '全麦面包', unit: '1片约35g', cal: 88, protein: 3.5, carb: 16, fat: 1.2 },
+    { cat: 'carb', name: '土豆', unit: '约150g', cal: 116, protein: 3, carb: 26, fat: 0.2 },
+    // 奶/饮品 (dairy)
+    { cat: 'dairy', name: '无糖希腊酸奶', unit: '1杯150g', cal: 105, protein: 13.5, carb: 6, fat: 3 },
+    { cat: 'dairy', name: '普通风味酸奶', unit: '1杯150g', cal: 135, protein: 4.5, carb: 19, fat: 4 },
+    { cat: 'dairy', name: '脱脂纯牛奶', unit: '1盒250ml', cal: 85, protein: 8.5, carb: 12, fat: 0 },
+    { cat: 'dairy', name: '无糖豆浆', unit: '1杯250ml', cal: 65, protein: 6.5, carb: 4, fat: 2.5 },
+    { cat: 'dairy', name: '乳清蛋白粉', unit: '1勺30g', cal: 120, protein: 24, carb: 2, fat: 1.5 },
+    { cat: 'dairy', name: '美式咖啡', unit: '1杯无糖', cal: 15, protein: 0.5, carb: 2, fat: 0 },
+    { cat: 'dairy', name: '拿铁(无糖)', unit: '1杯', cal: 165, protein: 9, carb: 14, fat: 8 },
+    // 餐食/坚果/酒水 (other)
+    { cat: 'other', name: '咖喱饭(标准)', unit: '1盘', cal: 780, protein: 24, carb: 105, fat: 28 },
+    { cat: 'other', name: '咖喱饭(控油多肉)', unit: '1盘', cal: 650, protein: 48, carb: 68, fat: 18 },
+    { cat: 'other', name: '坚果', unit: '1小把15g', cal: 95, protein: 3, carb: 3, fat: 8.5 },
+    { cat: 'other', name: '干红/威士忌', unit: '1杯', cal: 120, protein: 0, carb: 3, fat: 0, alcohol: 1 },
+    { cat: 'other', name: '啤酒', unit: '1听500ml', cal: 215, protein: 2, carb: 18, fat: 0, alcohol: 1 }
+  ];
+
+  let activeFoodCat = 'all';
 
   // Built-in branded food lookup library (works offline without any API key)
   const BRAND_FOODS = [
@@ -1573,19 +1614,43 @@
     updateAiStatusBadge();
     renderMyFoods();
 
+    const catTabs = document.getElementById('foodCatTabs');
+    if (catTabs) {
+      catTabs.innerHTML = FOOD_CATEGORIES.map(c => `
+        <button type="button" class="food-cat-btn ${c.id === activeFoodCat ? 'active' : ''}" data-cat="${c.id}">${c.label}</button>
+      `).join('');
+      catTabs.querySelectorAll('.food-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeFoodCat = btn.dataset.cat;
+          renderDiet();
+        });
+      });
+    }
+
     const qGrid = document.getElementById('quickFoodGrid');
-    qGrid.innerHTML = QUICK_FOODS.map((f, idx) => `
+    const filteredFoods = activeFoodCat === 'all'
+      ? QUICK_FOODS
+      : QUICK_FOODS.filter(f => f.cat === activeFoodCat);
+
+    qGrid.innerHTML = filteredFoods.map((f, idx) => `
       <button class="qf-btn" data-qidx="${idx}">
         <div class="qf-name">${f.name}</div>
-        <div class="qf-meta">${f.cal} kcal · 蛋白 ${f.protein}g</div>
+        <div class="qf-meta">${f.cal} kcal · 蛋白 ${f.protein}g${f.unit ? ` · ${f.unit}` : ''}</div>
       </button>
     `).join('');
 
     qGrid.querySelectorAll('.qf-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const food = QUICK_FOODS[Number(btn.dataset.qidx)];
+        const food = filteredFoods[Number(btn.dataset.qidx)];
         const slot = document.getElementById('quickMealSlot').value;
-        addFood(slot, { ...food });
+        addFood(slot, {
+          name: food.name,
+          cal: food.cal,
+          protein: food.protein,
+          carb: food.carb,
+          fat: food.fat,
+          alcohol: food.alcohol || 0
+        });
         showToast(`已添加到「${MEAL_SLOTS.find(s => s.id === slot).title}」`);
       });
     });
