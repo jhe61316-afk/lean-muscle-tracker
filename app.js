@@ -1056,7 +1056,22 @@
     return 'plank';
   }
 
+  const ANATOMY_DEMO_IMAGES = {
+    pull: { src: 'demos/pull.jpg', muscle: '背阔肌 / 大圆肌 / 后束 / 二头', left: '① 悬垂起始', right: '② 拉起顶峰' }
+  };
+
   function buildDemoSvg(kind) {
+    if (ANATOMY_DEMO_IMAGES[kind]) {
+      const info = ANATOMY_DEMO_IMAGES[kind];
+      return `
+        <div class="anatomy-labels"><span>${info.left}</span><span>${info.right}</span></div>
+        <img src="${info.src}" class="anatomy-demo-img" alt="肌肉解剖动作分解图" />
+        <div class="cartoon-legend">
+          <span><span style="color:#f87171;font-weight:600;">● 珊瑚红高亮</span>：${info.muscle}</span>
+          <span>蓝箭头：发力方向</span>
+        </div>
+      `;
+    }
     // High-craft two-panel athletic cartoon illustration: Left = ① 起始, Right = ② 发力顶峰
     const muscleLabel = {
       pull: '背阔肌 / 二头',
