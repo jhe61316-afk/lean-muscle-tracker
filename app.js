@@ -2717,13 +2717,13 @@
       const gy = y(goal);
       wBox.innerHTML = `
         <svg viewBox="0 0 ${W} ${H}">
-          <line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#22c55e" stroke-dasharray="4 4" opacity="0.6" />
-          <text x="${padL + 4}" y="${gy - 5}" fill="#4ade80" font-size="10">目标 ${goal}kg</text>
-          <polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${pts}" stroke-linejoin="round" stroke-linecap="round"/>
+          <line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#10b981" stroke-dasharray="4 4" opacity="0.65" />
+          <text x="${padL + 4}" y="${gy - 5}" fill="#34d399" font-size="10" font-family="JetBrains Mono, monospace">目标 ${goal}kg</text>
+          <polyline fill="none" stroke="#f97316" stroke-width="2.5" points="${pts}" stroke-linejoin="round" stroke-linecap="round"/>
           ${weights.map((w, i) => `
-            <circle cx="${x(i)}" cy="${y(w.val)}" r="3.5" fill="#38bdf8" />
-            <text x="${x(i)}" y="${y(w.val) - 8}" text-anchor="middle" fill="#cbd5e1" font-size="10">${w.val}</text>
-            <text x="${x(i)}" y="${H - 8}" text-anchor="middle" fill="#64748b" font-size="10">${w.ds.slice(5)}</text>
+            <circle cx="${x(i)}" cy="${y(w.val)}" r="3.5" fill="#f97316" />
+            <text x="${x(i)}" y="${y(w.val) - 8}" text-anchor="middle" fill="#e4e4e7" font-size="10" font-family="JetBrains Mono, monospace">${w.val}</text>
+            <text x="${x(i)}" y="${H - 8}" text-anchor="middle" fill="#71717a" font-size="10" font-family="JetBrains Mono, monospace">${w.ds.slice(5)}</text>
           `).join('')}
         </svg>
       `;
@@ -2745,17 +2745,17 @@
     const ty = py(pTarget);
     pBox.innerHTML = `
       <svg viewBox="0 0 ${W} ${H}">
-        <line x1="${padL}" y1="${ty}" x2="${W - padR}" y2="${ty}" stroke="#22c55e" stroke-dasharray="4 4" opacity="0.65" />
-        <text x="${W - padR}" y="${ty - 5}" text-anchor="end" fill="#4ade80" font-size="10">目标 ${pTarget}g</text>
+        <line x1="${padL}" y1="${ty}" x2="${W - padR}" y2="${ty}" stroke="#10b981" stroke-dasharray="4 4" opacity="0.65" />
+        <text x="${W - padR}" y="${ty - 5}" text-anchor="end" fill="#34d399" font-size="10" font-family="JetBrains Mono, monospace">目标 ${pTarget}g</text>
         ${last7.map((item, i) => {
           const xPos = padL + i * ((W - padL - padR) / 7) + 6;
           const barTop = py(item.val);
           const barH = Math.max(2, H - padB - barTop);
-          const fill = item.val >= pTarget * 0.9 ? '#22c55e' : (item.val >= pTarget * 0.55 ? '#f59e0b' : '#475569');
+          const fill = item.val >= pTarget * 0.9 ? '#10b981' : (item.val >= pTarget * 0.55 ? '#f97316' : '#3f3f46');
           return `
             <rect x="${xPos}" y="${barTop}" width="${bw}" height="${barH}" rx="4" fill="${fill}" />
-            <text x="${xPos + bw / 2}" y="${barTop - 5}" text-anchor="middle" fill="#cbd5e1" font-size="10">${Math.round(item.val)}</text>
-            <text x="${xPos + bw / 2}" y="${H - 8}" text-anchor="middle" fill="#64748b" font-size="10">${item.ds.slice(5)}</text>
+            <text x="${xPos + bw / 2}" y="${barTop - 5}" text-anchor="middle" fill="#e4e4e7" font-size="10" font-family="JetBrains Mono, monospace">${Math.round(item.val)}</text>
+            <text x="${xPos + bw / 2}" y="${H - 8}" text-anchor="middle" fill="#71717a" font-size="10" font-family="JetBrains Mono, monospace">${item.ds.slice(5)}</text>
           `;
         }).join('')}
       </svg>
