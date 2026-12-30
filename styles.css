@@ -624,6 +624,17 @@ html, body {
 .mini-val { font-size: 14px; font-weight: 700; margin-top: 2px; }
 
 /* Workout */
+.workout-burn-pill {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(244, 63, 94, 0.12));
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .workout-type-pills {
   display: flex;
   gap: 6px;

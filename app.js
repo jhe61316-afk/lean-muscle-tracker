@@ -832,20 +832,91 @@
     };
   }
 
+  function estimateSetCalories(ex, setObj) {
+    if (!setObj?.done) return { kcal: 0, vol: 0 };
+    const bw = Number(store.settings.goalWeight ? 82 : 82);
+    const wRaw = String(setObj.weight ?? '').trim();
+    const rRaw = String(setObj.reps ?? '').trim();
+    const id = `${ex.id || ''} ${ex.name || ''}`;
+
+    // Timed cardio (minutes)
+    if (rRaw.includes('分')) {
+      const mins = parseFloat(rRaw) || 0;
+      const rate = /拉伸|mobility/.test(id) ? 3.2 : 7.8; // ~82kg Zone 2 vs mobility
+      return { kcal: mins * rate, vol: 0 };
+    }
+    // Walking steps
+    if (/\d{4,}/.test(rRaw) || /walk|散步/.test(id)) {
+      const steps = parseFloat(rRaw) || 0;
+      return { kcal: steps * 0.04, vol: 0 };
+    }
+    // Sleep recovery
+    if (rRaw.includes('h') || /sleep|早睡/.test(id)) {
+      return { kcal: 0, vol: 0 };
+    }
+    // Timed isometric hold (seconds)
+    if (rRaw.includes('s') || rRaw.includes('秒')) {
+      const secs = parseFloat(rRaw) || 35;
+      return { kcal: (secs / 40) * 5.2, vol: 0 };
+    }
+
+    const reps = Math.max(1, parseFloat(rRaw) || 10);
+    // Calculate load in kg
+    let addedKg = 0;
+    let totalLoadKg = 0;
+    if (wRaw.startsWith('+')) {
+      addedKg = parseFloat(wRaw.slice(1)) || 0;
+      totalLoadKg = bw + addedKg;
+    } else if (/自重|轻松|日常|放松|恢复|自选/.test(wRaw)) {
+      totalLoadKg = bw * 0.65;
+    } else {
+      const num = parseFloat(wRaw) || 0;
+      addedKg = num;
+      totalLoadKg = num;
+    }
+
+    const isCompound = /pullup|引体|squat|深蹲|lunge|分腿|箭步|弓步|hinge|硬拉|摆荡|bench|卧推|press|倒蹬|推举|row|划船|pulldown|下拉|dip|臂屈伸|farmers|农夫|burpee|波比/.test(id);
+    const basePerRep = isCompound ? 0.68 : 0.36;
+    const loadBonus = wRaw.startsWith('+')
+      ? addedKg * 0.015
+      : (/自重/.test(wRaw) ? 0 : Math.min(80, addedKg) * 0.008);
+    // Include realistic metabolic + EPOC estimate per working set
+    const kcal = (basePerRep + loadBonus) * reps + (isCompound ? 3.2 : 1.6);
+    const vol = wRaw.startsWith('+')
+      ? (bw + addedKg) * reps
+      : (/自重/.test(wRaw) ? bw * 0.6 * reps : totalLoadKg * reps);
+    return { kcal, vol };
+  }
+
   function calcWorkoutStats(day) {
     const w = WORKOUTS[day.workoutType] || WORKOUTS.rest;
     const exercises = getDayExercises(day);
     let totalSets = 0;
     let doneSets = 0;
+    let burnedKcal = 0;
+    let totalVolume = 0;
     const missingExercises = [];
     exercises.forEach(ex => {
       const sets = ensureExerciseSets(day, ex);
       totalSets += sets.length;
       const d = sets.filter(s => s.done).length;
       doneSets += d;
+      sets.forEach(s => {
+        const est = estimateSetCalories(ex, s);
+        burnedKcal += est.kcal;
+        totalVolume += est.vol;
+      });
       if (d < sets.length) missingExercises.push(`${ex.name} (还差 ${sets.length - d} 组)`);
     });
-    return { totalSets, doneSets, missingExercises, workout: w, exercises };
+    return {
+      totalSets,
+      doneSets,
+      burnedKcal: Math.round(burnedKcal),
+      totalVolume: Math.round(totalVolume),
+      missingExercises,
+      workout: w,
+      exercises
+    };
   }
 
   function calcCompletion(day) {
@@ -909,7 +980,7 @@
       '今天的 SHRED 节奏，从蛋白和负重开始';
 
     document.getElementById('heroSubtitle').textContent =
-      `${ws.workout.label} · 热量目标 ${t.cal} kcal · 蛋白目标 ${t.protein} g`;
+      `${ws.workout.label} · 热量目标 ${t.cal} kcal · 蛋白目标 ${t.protein} g${ws.burnedKcal > 0 ? ` · 训练已耗 ≈ ${ws.burnedKcal} kcal` : ''}`;
 
     // Ring
     const circ = 2 * Math.PI * 42;
@@ -1202,6 +1273,13 @@
 
     document.getElementById('workoutTitle').textContent = w.title;
     document.getElementById('workoutDesc').textContent = w.desc;
+    const wsBurn = calcWorkoutStats(day);
+    const burnPill = document.getElementById('workoutBurnPill');
+    if (burnPill) {
+      burnPill.textContent = wsBurn.totalVolume > 0
+        ? `🔥 已消耗 ≈ ${wsBurn.burnedKcal} kcal · 容量 ${wsBurn.totalVolume.toLocaleString()} kg`
+        : `🔥 已消耗 ≈ ${wsBurn.burnedKcal} kcal`;
+    }
 
     document.querySelectorAll('.mode-switch .mode-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.mode === mode);
@@ -1292,7 +1370,7 @@
         const d = getDay(currentDate);
         d.sets[inp.dataset.ex][Number(inp.dataset.idx)][inp.dataset.field] = inp.value;
         saveStore();
-        renderProgress();
+        renderAll();
       });
     });
 
