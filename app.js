@@ -1606,6 +1606,13 @@
       document.getElementById('tick50').textContent = Math.round(t.water * 0.5);
       document.getElementById('tick25').textContent = Math.round(t.water * 0.25);
     }
+    const ws = document.getElementById('waterSlider');
+    if (ws) {
+      ws.max = t.water;
+      ws.value = Math.min(t.water, drank);
+      const wm = document.getElementById('waterSliderMax');
+      if (wm) wm.textContent = t.water;
+    }
 
     const slotsEl = document.getElementById('mealSlots');
     slotsEl.innerHTML = MEAL_SLOTS.map(slot => {
@@ -2494,23 +2501,12 @@
       showToast(`💧 喝掉 ${ml} ml，瓶里的水又少了一截！`);
     });
 
-    // Direct touch/mouse vertical dragging on the water bottle (50ml precision)
-    const bottleBody = document.getElementById('bottleBody');
-    if (bottleBody) {
-      let draggingBottle = false;
-      const applyBottlePointer = (clientY, commit) => {
-        const d = getDay(currentDate);
-        const t = getTargets(d);
-        const rect = bottleBody.getBoundingClientRect();
-        const rawRemainRatio = Math.max(0, Math.min(1, (rect.bottom - clientY) / Math.max(1, rect.height)));
-        const step = 50;
-        const remainMl = Math.round((rawRemainRatio * t.water) / step) * step;
-        const clampedRemain = Math.max(0, Math.min(t.water, remainMl));
-        const drank = Math.max(0, t.water - clampedRemain);
-        d.water = drank;
-
-        // Instant zero-lag visual update during drag
-        const pct = (clampedRemain / Math.max(1, t.water)) * 100;
+    // Horizontal water slider (prevents accidental vertical page-scroll touches!)
+    const waterSlider = document.getElementById('waterSlider');
+    if (waterSlider) {
+      const updateWaterVisual = (drank, target) => {
+        const clampedRemain = Math.max(0, target - drank);
+        const pct = (clampedRemain / Math.max(1, target)) * 100;
         const bl = document.getElementById('bottleLiquid');
         if (bl) {
           bl.style.height = `${pct}%`;
@@ -2524,32 +2520,21 @@
           wr.parentElement.classList.toggle('done', clampedRemain === 0);
         }
         document.getElementById('waterCurrentText').textContent = `${drank} ml`;
-
-        if (commit) {
-          saveStore();
-          renderAll();
-          showToast(clampedRemain === 0 ? '🎉 今日饮水目标已达标！' : `💧 已记录喝水 ${drank} ml（还剩 ${clampedRemain} ml）`);
-        }
       };
-
-      bottleBody.addEventListener('pointerdown', e => {
-        draggingBottle = true;
-        bottleBody.classList.add('dragging');
-        bottleBody.setPointerCapture(e.pointerId);
-        applyBottlePointer(e.clientY, false);
+      waterSlider.addEventListener('input', () => {
+        const d = getDay(currentDate);
+        const t = getTargets(d);
+        const drank = Math.max(0, Math.min(t.water, Number(waterSlider.value) || 0));
+        d.water = drank;
+        updateWaterVisual(drank, t.water);
       });
-      bottleBody.addEventListener('pointermove', e => {
-        if (!draggingBottle) return;
-        applyBottlePointer(e.clientY, false);
+      waterSlider.addEventListener('change', () => {
+        const d = getDay(currentDate);
+        const t = getTargets(d);
+        saveStore();
+        renderAll();
+        showToast(d.water >= t.water ? '🎉 今日饮水目标已达标！' : `💧 已记录喝水 ${d.water} ml`);
       });
-      const finishDrag = e => {
-        if (!draggingBottle) return;
-        draggingBottle = false;
-        bottleBody.classList.remove('dragging');
-        applyBottlePointer(e.clientY, true);
-      };
-      bottleBody.addEventListener('pointerup', finishDrag);
-      bottleBody.addEventListener('pointercancel', finishDrag);
     }
 
     document.querySelectorAll('.mode-switch .mode-btn').forEach(btn => {
