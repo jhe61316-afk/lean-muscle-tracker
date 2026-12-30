@@ -2857,3 +2857,85 @@ h1, h2, h3, .modal-head h3, .ex-name, .meal-title {
 button, .nav-tab, .m-tab, .qf-btn, .week-day, .set-pill-btn {
   cursor: pointer;
 }
+
+/* Flagship Fitness-App Layout Polish (Keep / Hevy / MacroFactor style) */
+.quick-action-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.qa-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 10px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: transform 0.12s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.qa-pill:active { transform: scale(0.97); }
+.qa-pill:hover { border-color: var(--border-strong); background: var(--surface-2); }
+
+.qa-pill.primary {
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.2), rgba(234, 88, 12, 0.08));
+  border-color: rgba(249, 115, 22, 0.45);
+  color: #fdba74;
+}
+
+.qa-pill.water {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(2, 132, 199, 0.08));
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+}
+
+.qa-ico { font-size: 15px; line-height: 1; }
+
+.macro-mini-row .mini-val small {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.mini-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.mini-bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mini-bar-fill.carb { background: linear-gradient(90deg, #fb923c, #f97316); }
+.mini-bar-fill.fat { background: linear-gradient(90deg, #facc15, #f59e0b); }
+.mini-bar-fill.alc { background: linear-gradient(90deg, #fb7185, #e11d48); }
+
+.timer-bar {
+  border-radius: 16px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+@media (max-width: 768px) {
+  .qa-pill {
+    flex-direction: column;
+    gap: 4px;
+    padding: 11px 6px;
+    font-size: 12px;
+    border-radius: 16px;
+  }
+  .qa-ico { font-size: 17px; }
+}

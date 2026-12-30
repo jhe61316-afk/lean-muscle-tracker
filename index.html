@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=52" />
+  <link rel="stylesheet" href="styles.css?v=53" />
 </head>
 <body>
   <div class="app-shell">
@@ -76,6 +76,22 @@
             </div>
             <button class="primary-btn" id="dailyCheckinBtn">完成今日打卡</button>
           </div>
+        </div>
+
+        <!-- Quick Action Strip (Keep / Apple Fitness+ style) -->
+        <div class="quick-action-strip" aria-label="快捷打卡操作">
+          <button type="button" class="qa-pill primary" data-jump="diet">
+            <span class="qa-ico">◎</span>
+            <span>拍餐 / 记饮食</span>
+          </button>
+          <button type="button" class="qa-pill" data-jump="workout">
+            <span class="qa-ico">⚡</span>
+            <span>开始 / 继续训练</span>
+          </button>
+          <button type="button" class="qa-pill water" id="stripWaterBtn">
+            <span class="qa-ico">💧</span>
+            <span>喝了 +250ml</span>
+          </button>
         </div>
 
         <!-- KPI Summary Cards -->
@@ -169,15 +185,18 @@
             <div class="macro-mini-row">
               <div>
                 <div class="mini-label">今日碳水</div>
-                <div class="mini-val"><span id="miniCarbVal">0</span> / <span id="miniCarbTarget">205</span> g</div>
+                <div class="mini-val"><span id="miniCarbVal">0</span> <small>/ <span id="miniCarbTarget">205</span> g</small></div>
+                <div class="mini-bar"><div class="mini-bar-fill carb" id="miniCarbBar"></div></div>
               </div>
               <div>
                 <div class="mini-label">今日脂肪</div>
-                <div class="mini-val"><span id="miniFatVal">0</span> / <span id="miniFatTarget">68</span> g</div>
+                <div class="mini-val"><span id="miniFatVal">0</span> <small>/ <span id="miniFatTarget">68</span> g</small></div>
+                <div class="mini-bar"><div class="mini-bar-fill fat" id="miniFatBar"></div></div>
               </div>
               <div>
                 <div class="mini-label">酒精摄入</div>
                 <div class="mini-val" id="miniAlcVal">0 份</div>
+                <div class="mini-bar"><div class="mini-bar-fill alc" id="miniAlcBar"></div></div>
               </div>
             </div>
           </div>
@@ -853,10 +872,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=50"></script>
+  <script src="app.js?v=53"></script>
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=50').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=53').catch(() => {});
     }
   </script>
 </body>

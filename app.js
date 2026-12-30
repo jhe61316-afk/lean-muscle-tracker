@@ -1060,19 +1060,21 @@
     document.getElementById('kpiProteinTarget').textContent = t.protein;
     document.getElementById('kpiProteinBar').style.width = `${Math.min(100, (n.protein / t.protein) * 100)}%`;
     const pSt = document.getElementById('kpiProteinStatus');
-    if (n.protein >= t.protein * 0.92) { pSt.textContent = '已达标'; pSt.className = 'kpi-status ok'; }
-    else if (n.protein >= t.protein * 0.6) { pSt.textContent = '差一点'; pSt.className = 'kpi-status warn'; }
-    else { pSt.textContent = '严重不足'; pSt.className = 'kpi-status alert'; }
+    const pLeft = Math.max(0, Math.round(t.protein - n.protein));
+    if (n.protein >= t.protein * 0.92) { pSt.textContent = '✓ 达标'; pSt.className = 'kpi-status ok'; }
+    else if (n.protein >= t.protein * 0.6) { pSt.textContent = `差 ${pLeft}g`; pSt.className = 'kpi-status warn'; }
+    else { pSt.textContent = `差 ${pLeft}g`; pSt.className = 'kpi-status alert'; }
 
     document.getElementById('kpiCalVal').textContent = n.cal;
     document.getElementById('kpiCalTarget').textContent = t.cal;
     document.getElementById('kpiCalBar').style.width = `${Math.min(100, (n.cal / t.cal) * 100)}%`;
     const cSt = document.getElementById('kpiCalStatus');
+    const cLeft = Math.round(t.cal - n.cal);
     if (n.cal === 0) { cSt.textContent = '未录入'; cSt.className = 'kpi-status'; }
-    else if (n.cal < 1500) { cSt.textContent = '过低预警'; cSt.className = 'kpi-status alert'; }
-    else if (n.cal > t.cal + 250) { cSt.textContent = '略超标'; cSt.className = 'kpi-status warn'; }
-    else if (n.cal >= t.cal - 250) { cSt.textContent = '区间理想'; cSt.className = 'kpi-status ok'; }
-    else { cSt.textContent = '偏低'; cSt.className = 'kpi-status warn'; }
+    else if (n.cal < 1500) { cSt.textContent = `余 ${cLeft}`; cSt.className = 'kpi-status alert'; }
+    else if (n.cal > t.cal + 250) { cSt.textContent = `超 ${Math.abs(cLeft)}`; cSt.className = 'kpi-status warn'; }
+    else if (n.cal >= t.cal - 250) { cSt.textContent = '理想'; cSt.className = 'kpi-status ok'; }
+    else { cSt.textContent = `余 ${cLeft}`; cSt.className = 'kpi-status warn'; }
 
     document.getElementById('kpiWaterVal').textContent = day.water || 0;
     document.getElementById('kpiWaterTarget').textContent = t.water;
@@ -1093,13 +1095,19 @@
     document.getElementById('inputSleep').value = day.sleep ?? '';
     document.getElementById('inputNotes').value = day.notes ?? '';
 
-    // Mini macro row
+    // Mini macro row + visual progress bars
     document.getElementById('miniCarbVal').textContent = n.carb;
     document.getElementById('miniCarbTarget').textContent = t.carb;
     document.getElementById('miniFatVal').textContent = n.fat;
     document.getElementById('miniFatTarget').textContent = t.fat;
     document.getElementById('miniAlcVal').textContent = `${n.alcohol} 份`;
     document.getElementById('miniAlcVal').style.color = n.alcohol > 0 ? '#fb7185' : 'var(--text)';
+    const cbBar = document.getElementById('miniCarbBar');
+    if (cbBar) cbBar.style.width = `${Math.min(100, (n.carb / Math.max(1, t.carb)) * 100)}%`;
+    const ftBar = document.getElementById('miniFatBar');
+    if (ftBar) ftBar.style.width = `${Math.min(100, (n.fat / Math.max(1, t.fat)) * 100)}%`;
+    const alBar = document.getElementById('miniAlcBar');
+    if (alBar) alBar.style.width = `${Math.min(100, (n.alcohol / 3) * 100)}%`;
 
     renderGaps(day, t, n, ws);
     renderWeekStrip();
@@ -2878,13 +2886,15 @@
       showToast(d.checkedIn ? '🎉 今日打卡完成！' : '已取消今日打卡');
     });
 
-    document.getElementById('quickWaterBtn').addEventListener('click', () => {
+    const addQuickWater = () => {
       const d = getDay(currentDate);
       d.water = Math.max(0, (d.water || 0) + 250);
       saveStore();
       renderAll();
       showToast('💧 +250ml 饮水已记录');
-    });
+    };
+    document.getElementById('quickWaterBtn').addEventListener('click', addQuickWater);
+    document.getElementById('stripWaterBtn')?.addEventListener('click', addQuickWater);
 
     document.querySelectorAll('.water-add').forEach(btn => {
       btn.addEventListener('click', () => {
