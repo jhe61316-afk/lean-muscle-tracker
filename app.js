@@ -1049,6 +1049,14 @@
     });
   }
 
+  function updateSrAddBtnLabel() {
+    const srSlot = document.getElementById('srSlot');
+    const srAddBtn = document.getElementById('srAddBtn');
+    if (!srSlot || !srAddBtn) return;
+    const label = MEAL_SLOTS.find(s => s.id === srSlot.value)?.title || '这一餐';
+    srAddBtn.textContent = `一键记入「${label}」`;
+  }
+
   function showSmartResult(res) {
     pendingResult = { alcohol: res.alcohol || 0 };
     document.getElementById('srTitle').textContent = res.title || '识别结果（可微调）';
@@ -1060,6 +1068,9 @@
     document.getElementById('srProtein').value = Math.round((Number(res.protein) || 0) * 10) / 10;
     document.getElementById('srCarb').value = Math.round((Number(res.carb) || 0) * 10) / 10;
     document.getElementById('srFat').value = Math.round((Number(res.fat) || 0) * 10) / 10;
+    const targetSlot = res.slot || document.getElementById('smartSlot').value || 'meal1';
+    document.getElementById('srSlot').value = targetSlot;
+    updateSrAddBtnLabel();
     document.getElementById('smartResultCard').hidden = false;
   }
 
@@ -1088,11 +1099,12 @@
     btn.textContent = '识别中...';
 
     try {
-      const prompt = `你是一名精确的中文营养师。请根据提供的食物图片和/或文字品牌描述，识别食品名称并估算实际摄入克重与营养素。
-如果是包装营养成分表，请结合单份或估算食用克重计算。
+      const prompt = `你是一名精确的中文营养师。请根据提供的食物图片和/或文字品牌描述，识别食品名称并估算**用户实际吃下去的克重与营养素**。
+【非常重要】如果文字里写了具体食用数量/比例（例如“吃了3块”“只吃一半”“2个”“加到早餐”），你必须**严格按用户实际吃掉的数量**换算总热量和三大营养素，而不是按每100g或包装默认份数计算！
+如果文字里提到了餐次（早餐/第一餐 -> meal1，下午加餐/加餐 -> snack，晚餐/第二餐 -> meal2，应酬/喝酒/宵夜 -> extra），请填入 slot 字段，否则留空 ""。
 文字补充信息：${query || '无（仅根据图片判断）'}
 请**只输出纯 JSON 对象**，不要 markdown 代码块，不要多余解释，格式如下：
-{"name":"食物/品牌名称","weight":"估算克重或份量，如 1杯(135g) 或 约200g","cal":数值,"protein":数值,"carb":数值,"fat":数值,"alcohol":0或1,"note":"一句简短说明估算依据"}`;
+{"name":"食物/品牌名称","weight":"实际食用克重或份量，如 3块(约45g)","cal":数值,"protein":数值,"carb":数值,"fat":数值,"alcohol":0或1,"slot":"","note":"一句简短说明换算依据，如按包装1份2块30g换算为3块45g"}`;
 
       const input = [{ type: 'text', text: prompt }];
       if (pendingPhoto) {
@@ -1129,6 +1141,8 @@
       if (!match) throw new Error('模型未返回有效 JSON，请换清晰一点的照片或补充文字重试');
       const parsed = JSON.parse(match[0]);
 
+      const validSlots = ['meal1', 'snack', 'meal2', 'extra'];
+      const inferredSlot = validSlots.includes(parsed.slot) ? parsed.slot : '';
       showSmartResult({
         title: '✨ AI 识别完成（可微调）',
         name: parsed.name || query || '未命名食物',
@@ -1138,7 +1152,8 @@
         carb: parsed.carb,
         fat: parsed.fat,
         alcohol: parsed.alcohol ? 1 : 0,
-        note: parsed.note || '已根据图片/品牌估算，请核对后记入。'
+        slot: inferredSlot,
+        note: parsed.note || '已根据图片/品牌与食用量估算，确认餐次后一键记入。'
       });
       showToast('识别成功，请核对后一键记入');
     } catch (err) {
@@ -1574,8 +1589,33 @@
       });
     });
 
+    document.getElementById('srSlot').addEventListener('change', e => {
+      document.getElementById('smartSlot').value = e.target.value;
+      updateSrAddBtnLabel();
+    });
+
+    document.getElementById('smartSlot').addEventListener('change', e => {
+      document.getElementById('srSlot').value = e.target.value;
+      updateSrAddBtnLabel();
+    });
+
+    document.querySelectorAll('.sr-mult-group .mini-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const m = Number(btn.dataset.mult) || 1;
+        document.getElementById('srCal').value = Math.round((Number(document.getElementById('srCal').value) || 0) * m);
+        document.getElementById('srProtein').value = Math.round((Number(document.getElementById('srProtein').value) || 0) * m * 10) / 10;
+        document.getElementById('srCarb').value = Math.round((Number(document.getElementById('srCarb').value) || 0) * m * 10) / 10;
+        document.getElementById('srFat').value = Math.round((Number(document.getElementById('srFat').value) || 0) * m * 10) / 10;
+        const wEl = document.getElementById('srWeight');
+        const newW = `${wEl.value.trim()} ×${m}`.trim();
+        wEl.value = newW;
+        document.getElementById('srWeightBadge').textContent = newW;
+        showToast(`已按 ×${m} 换算营养素`);
+      });
+    });
+
     document.getElementById('srAddBtn').addEventListener('click', () => {
-      const slot = document.getElementById('smartSlot').value;
+      const slot = document.getElementById('srSlot').value || document.getElementById('smartSlot').value;
       const w = document.getElementById('srWeight').value.trim();
       const rawName = document.getElementById('srName').value.trim() || '食物';
       const entry = {

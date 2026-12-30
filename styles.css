@@ -1191,6 +1191,44 @@ html, body {
   gap: 8px;
 }
 
+.sr-target-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sr-slot-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.sr-target-row .select-input {
+  flex: 1;
+  min-width: 150px;
+}
+
+.sr-mult-group {
+  display: flex;
+  gap: 6px;
+}
+
+.mini-pill {
+  background: var(--surface);
+  color: var(--sky);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mini-pill:hover {
+  background: var(--sky-soft);
+}
+
 .food-entry-main {
   display: flex;
   align-items: center;

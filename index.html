@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>薄肌打卡台 · 190cm / 40岁 专属训练与饮食助手</title>
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <div class="app-shell">
@@ -285,7 +285,7 @@
                   <option value="meal2">第二餐（晚餐）</option>
                   <option value="extra">应酬 / 额外</option>
                 </select>
-                <input type="text" id="brandSearchInput" class="smart-text-input" placeholder="输入品牌或食物，如：如实 135g、瑞幸拿铁、山姆烤鸡腿、咖喱饭..." />
+                <input type="text" id="brandSearchInput" class="smart-text-input" placeholder="补充数量或品牌，如：吃了3块、只吃一半、如实135g..." />
               </div>
 
               <div class="smart-action-row">
@@ -312,8 +312,22 @@
                   <label class="field"><span>碳水 g</span><input type="number" step="0.5" id="srCarb" /></label>
                   <label class="field"><span>脂肪 g</span><input type="number" step="0.5" id="srFat" /></label>
                 </div>
+                <div class="sr-target-row">
+                  <label class="sr-slot-label" for="srSlot">记入位置</label>
+                  <select id="srSlot" class="select-input">
+                    <option value="meal1">第一餐（早餐）</option>
+                    <option value="snack">下午加餐（30秒补给）</option>
+                    <option value="meal2">第二餐（晚餐）</option>
+                    <option value="extra">应酬 / 额外</option>
+                  </select>
+                  <div class="sr-mult-group" aria-label="快捷调整份数">
+                    <button type="button" class="mini-pill" data-mult="0.5">×0.5</button>
+                    <button type="button" class="mini-pill" data-mult="2">×2</button>
+                    <button type="button" class="mini-pill" data-mult="3">×3</button>
+                  </div>
+                </div>
                 <div class="sr-actions">
-                  <button type="button" class="primary-btn small" id="srAddBtn">一键记入这一餐</button>
+                  <button type="button" class="primary-btn small" id="srAddBtn">一键记入「第一餐（早餐）」</button>
                   <button type="button" class="ghost-btn" id="srCancelBtn">取消</button>
                 </div>
               </div>
@@ -565,6 +579,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
