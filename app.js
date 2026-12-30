@@ -12,6 +12,7 @@
     steps: 8500,
     sleep: 7,
     goalWeight: 77.5,
+    setsTarget: 16,
     aiProvider: 'zhipu',
     aiApiKey: '',
     aiEndpoint: '',
@@ -902,31 +903,75 @@
     return { kcal, vol };
   }
 
+  function getExerciseById(day, exId) {
+    for (const key of Object.keys(WORKOUTS)) {
+      const found = WORKOUTS[key].exercises.find(e => e.id === exId);
+      if (found) return { ex: found, planLabel: WORKOUTS[key].label };
+    }
+    const custom = (day.customExercises || []).find(c => c.id === exId);
+    if (custom) return { ex: custom, planLabel: '自定义' };
+    return null;
+  }
+
   function calcWorkoutStats(day) {
     const w = WORKOUTS[day.workoutType] || WORKOUTS.rest;
     const exercises = getDayExercises(day);
-    let totalSets = 0;
+    // Ensure sets exist for the currently viewed plan
+    exercises.forEach(ex => ensureExerciseSets(day, ex));
+
+    // Aggregate completed sets across ALL plans + custom exercises (free mix-and-match!)
     let doneSets = 0;
     let burnedKcal = 0;
     let totalVolume = 0;
-    const missingExercises = [];
-    exercises.forEach(ex => {
-      const sets = ensureExerciseSets(day, ex);
-      totalSets += sets.length;
-      const d = sets.filter(s => s.done).length;
-      doneSets += d;
-      sets.forEach(s => {
-        const est = estimateSetCalories(ex, s);
+    const completedSummary = [];
+    const seenIds = new Set();
+
+    Object.entries(day.sets || {}).forEach(([exId, sets]) => {
+      if (!Array.isArray(sets)) return;
+      const doneArr = sets.filter(s => s && s.done);
+      if (doneArr.length === 0) return;
+      seenIds.add(exId);
+      const meta = getExerciseById(day, exId);
+      const exObj = meta?.ex || { id: exId, name: exId };
+      doneSets += doneArr.length;
+      let exKcal = 0;
+      doneArr.forEach(s => {
+        const est = estimateSetCalories(exObj, s);
         burnedKcal += est.kcal;
         totalVolume += est.vol;
+        exKcal += est.kcal;
       });
+      completedSummary.push({
+        id: exId,
+        name: exObj.name,
+        planLabel: meta?.planLabel || '混搭',
+        done: doneArr.length,
+        kcal: Math.round(exKcal)
+      });
+    });
+
+    // Missing exercises from current plan (helpful suggestions when goal isn't hit yet)
+    const missingExercises = [];
+    exercises.forEach(ex => {
+      const sets = day.sets[ex.id] || [];
+      const d = sets.filter(s => s.done).length;
       if (d < sets.length) missingExercises.push(`${ex.name} (还差 ${sets.length - d} 组)`);
     });
+
+    const isRestLike = day.workoutType === 'rest' || day.workoutType === 'cardio';
+    const userGoalSets = Number(store.settings.setsTarget) || 16;
+    const currentPlanSets = exercises.reduce((sum, ex) => sum + (ex.sets || 0), 0);
+    // For active rest/cardio with no strength sets logged yet, use plan's own count; otherwise use daily goal
+    const totalSets = (isRestLike && doneSets <= currentPlanSets && seenIds.size <= exercises.length)
+      ? Math.max(1, currentPlanSets)
+      : userGoalSets;
+
     return {
       totalSets,
       doneSets,
       burnedKcal: Math.round(burnedKcal),
       totalVolume: Math.round(totalVolume),
+      completedSummary,
       missingExercises,
       workout: w,
       exercises
@@ -1131,24 +1176,33 @@
       });
     }
 
-    // 3. Training gap (full clickable exercise checklist!)
-    if (ws.missingExercises.length > 0) {
-      const remainSets = Math.max(0, ws.totalSets - ws.doneSets);
-      gaps.push({
-        type: 'info',
-        icon: '⚡',
-        title: `今日「${ws.workout.label}」还差 ${remainSets} 组`,
-        detail: `点击展开查看 ${ws.missingExercises.length} 个未完成的动作明细`,
-        items: ws.missingExercises,
-        actionLabel: '去训练打卡完成 →',
-        actionTab: 'workout'
-      });
-    } else {
+    // 3. Training gap (tracks cross-plan TOTAL sets toward daily goal!)
+    if (ws.doneSets >= ws.totalSets && ws.totalSets > 0) {
       gaps.push({
         type: 'ok',
         icon: '💪',
-        title: `今日「${ws.workout.label}」全部完成`,
-        detail: '高质量完成全部有效组！记得练后补足水分和蛋白质。'
+        title: `今日训练目标已达成（${ws.doneSets} / ${ws.totalSets} 组）`,
+        detail: `跨计划累计消耗 ≈ ${ws.burnedKcal} kcal${ws.totalVolume > 0 ? ` · 总容量 ${ws.totalVolume.toLocaleString()} kg` : ''}！记得补足水分和蛋白质。`,
+        items: ws.completedSummary.map(c => `已完成：${c.name} × ${c.done} 组（${c.planLabel}）`),
+        actionLabel: '查看训练明细 →',
+        actionTab: 'workout'
+      });
+    } else {
+      const remainSets = Math.max(0, ws.totalSets - ws.doneSets);
+      const doneNote = ws.completedSummary.length > 0
+        ? `已完成 ${ws.doneSets} 组（可从任意计划里挑动作补齐）`
+        : `点击展开查看推荐动作，也可以在任意计划里混搭完成`;
+      gaps.push({
+        type: 'info',
+        icon: '⚡',
+        title: `今日训练总量还差 ${remainSets} 组`,
+        detail: `${doneNote}`,
+        items: [
+          ...ws.completedSummary.map(c => `✓ 已练：${c.name} (${c.done}组)`),
+          ...ws.missingExercises.slice(0, 4)
+        ],
+        actionLabel: '去训练打卡补齐 →',
+        actionTab: 'workout'
       });
     }
 
@@ -1291,8 +1345,25 @@
     const burnPill = document.getElementById('workoutBurnPill');
     if (burnPill) {
       burnPill.textContent = wsBurn.totalVolume > 0
-        ? `🔥 已消耗 ≈ ${wsBurn.burnedKcal} kcal · 容量 ${wsBurn.totalVolume.toLocaleString()} kg`
-        : `🔥 已消耗 ≈ ${wsBurn.burnedKcal} kcal`;
+        ? `🔥 ${wsBurn.doneSets}/${wsBurn.totalSets}组 · ≈${wsBurn.burnedKcal} kcal · ${wsBurn.totalVolume.toLocaleString()} kg`
+        : `🔥 ${wsBurn.doneSets}/${wsBurn.totalSets}组 · ≈${wsBurn.burnedKcal} kcal`;
+    }
+
+    const cpBox = document.getElementById('crossPlanSummary');
+    if (cpBox) {
+      if (wsBurn.completedSummary.length > 0) {
+        cpBox.hidden = false;
+        const pct = Math.min(100, Math.round((wsBurn.doneSets / Math.max(1, wsBurn.totalSets)) * 100));
+        cpBox.innerHTML = `
+          <div><strong>今日跨计划累计：${wsBurn.doneSets} / ${wsBurn.totalSets} 组 (${pct}%)</strong> · 切换任何训练计划都会自动累加</div>
+          <div class="cross-plan-chips">
+            ${wsBurn.completedSummary.map(c => `<span class="cp-chip">✓ ${c.name} ${c.done}组</span>`).join('')}
+          </div>
+        `;
+      } else {
+        cpBox.hidden = true;
+        cpBox.innerHTML = '';
+      }
     }
 
     document.querySelectorAll('.mode-switch .mode-btn').forEach(btn => {
@@ -3015,6 +3086,7 @@
       document.getElementById('setWater').value = store.settings.water;
       document.getElementById('setSteps').value = store.settings.steps;
       document.getElementById('setGoalWeight').value = store.settings.goalWeight;
+      document.getElementById('setSetsTarget').value = store.settings.setsTarget || 16;
       const activeProvider = store.settings.aiProvider || (store.settings.geminiKey ? 'gemini' : 'zhipu');
       document.getElementById('setAiProvider').value = activeProvider;
       document.getElementById('setAiApiKey').value = store.settings.aiApiKey || (activeProvider === 'gemini' ? store.settings.geminiKey : '') || '';
@@ -3036,6 +3108,7 @@
       store.settings.water = Number(document.getElementById('setWater').value) || 2500;
       store.settings.steps = Number(document.getElementById('setSteps').value) || 8500;
       store.settings.goalWeight = Number(document.getElementById('setGoalWeight').value) || 77.5;
+      store.settings.setsTarget = Math.min(40, Math.max(4, Number(document.getElementById('setSetsTarget').value) || 16));
       const p = document.getElementById('setAiProvider').value;
       const key = document.getElementById('setAiApiKey').value.trim();
       store.settings.aiProvider = p;

@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>SHRED · 190cm / 40岁 专属训练与饮食助手</title>
-  <link rel="stylesheet" href="styles.css?v=45" />
+  <link rel="stylesheet" href="styles.css?v=47" />
 </head>
 <body>
   <div class="app-shell">
@@ -198,6 +198,9 @@
           </div>
 
           <div class="workout-type-pills" id="workoutTypePills"></div>
+
+          <!-- Cross-plan Total Progress Strip -->
+          <div class="cross-plan-summary" id="crossPlanSummary" hidden></div>
 
           <!-- Rest Timer -->
           <div class="timer-bar" style="margin-top:12px;">
@@ -621,6 +624,10 @@
             <span>目标体重 (kg)</span>
             <input type="number" step="0.5" id="setGoalWeight" />
           </label>
+          <label class="field">
+            <span>每日训练目标 (组)</span>
+            <input type="number" step="1" min="4" max="40" id="setSetsTarget" />
+          </label>
         </div>
         <button class="primary-btn full-width" id="saveSettingsBtn">保存目标设置</button>
 
@@ -810,6 +817,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=46"></script>
+  <script src="app.js?v=47"></script>
 </body>
 </html>
