@@ -1132,14 +1132,51 @@
         throw new Error(data?.error?.message || `HTTP ${resp.status}`);
       }
 
-      let text = data.output_text || '';
-      if (!text && Array.isArray(data.outputs)) {
-        const last = data.outputs[data.outputs.length - 1];
-        text = last?.text || (last?.content || []).map(c => c.text || '').join('');
+      // Robust text extraction across Interactions REST (steps / outputs) & SDK-style shapes
+      const collectedTexts = [];
+      const collectText = (node) => {
+        if (!node) return;
+        if (typeof node === 'string') {
+          if (node.trim()) collectedTexts.push(node);
+          return;
+        }
+        if (Array.isArray(node)) {
+          node.forEach(collectText);
+          return;
+        }
+        if (typeof node === 'object') {
+          if (typeof node.text === 'string' && node.text.trim()) collectedTexts.push(node.text);
+          if (typeof node.output_text === 'string' && node.output_text.trim()) collectedTexts.push(node.output_text);
+          if (node.content) collectText(node.content);
+          if (node.parts) collectText(node.parts);
+          if (node.output) collectText(node.output);
+          if (node.response) collectText(node.response);
+        }
+      };
+      if (data.output_text) collectText(data.output_text);
+      if (Array.isArray(data.outputs)) collectText(data.outputs);
+      if (Array.isArray(data.steps)) collectText(data.steps);
+      if (Array.isArray(data.candidates)) collectText(data.candidates);
+
+      // Walk backwards to prefer the model's final JSON answer
+      let parsed = null;
+      for (let i = collectedTexts.length - 1; i >= 0; i--) {
+        const cleaned = collectedTexts[i].replace(/```(?:json)?/gi, '').replace(/```/g, '');
+        const m = cleaned.match(/\{[\s\S]*\}/);
+        if (m) {
+          try {
+            const obj = JSON.parse(m[0]);
+            if (obj && (obj.cal !== undefined || obj.name !== undefined || obj.protein !== undefined)) {
+              parsed = obj;
+              break;
+            }
+          } catch (_) {}
+        }
       }
-      const match = String(text).match(/\{[\s\S]*\}/);
-      if (!match) throw new Error('模型未返回有效 JSON，请换清晰一点的照片或补充文字重试');
-      const parsed = JSON.parse(match[0]);
+      if (!parsed) {
+        console.warn('Unparsed Gemini response:', data);
+        throw new Error('模型未返回有效营养 JSON，请重试或补充文字');
+      }
 
       const validSlots = ['meal1', 'snack', 'meal2', 'extra'];
       const inferredSlot = validSlots.includes(parsed.slot) ? parsed.slot : '';
