@@ -1818,6 +1818,7 @@
   }
 
   let activeDemoExId = null;
+  let activeDemoKeyword = '';
 
   function openSetPicker(exId, idx, field) {
     const d = getDay(currentDate);
@@ -1862,11 +1863,9 @@
     document.getElementById('demoSteps').innerHTML = buildDemoSteps(ex, kind);
 
     const cleanName = ex.name.replace(/（.*?）|\(.*?\)/g, '').replace(/\s*\/\s*.*/, '').trim();
-    const q = encodeURIComponent(`${cleanName} 正确动作 教学`);
-    const qShort = encodeURIComponent(`${cleanName} 示范`);
+    activeDemoKeyword = `${cleanName} 正确动作 教学`;
+    const q = encodeURIComponent(activeDemoKeyword);
     document.getElementById('demoVideoBili').href = `https://search.bilibili.com/all?keyword=${q}`;
-    document.getElementById('demoVideoDouyin').href = `https://www.douyin.com/search/${qShort}`;
-    document.getElementById('demoVideoXhs').href = `https://www.xiaohongshu.com/search_result?keyword=${q}`;
 
     if (!store.demoLinks) store.demoLinks = {};
     const saved = store.demoLinks[ex.id] || '';
@@ -3302,6 +3301,35 @@
     const demoModal = document.getElementById('demoModal');
     document.getElementById('closeDemoModalBtn').addEventListener('click', () => demoModal.hidden = true);
     demoModal.addEventListener('click', e => { if (e.target === demoModal) demoModal.hidden = true; });
+
+    const copyAndLaunchApp = async (appName, deepScheme, fallbackNote) => {
+      const kw = activeDemoKeyword || '健身动作教学';
+      try {
+        await navigator.clipboard.writeText(kw);
+      } catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = kw;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (__) {}
+        document.body.removeChild(ta);
+      }
+      showToast(`✓ 已复制「${kw}」，${fallbackNote}`);
+      if (deepScheme) {
+        // Attempt launching the installed Android/iOS app directly
+        setTimeout(() => { window.location.href = deepScheme; }, 220);
+      }
+    };
+    document.getElementById('demoCopyDouyin')?.addEventListener('click', () => {
+      const kw = encodeURIComponent(activeDemoKeyword || '健身动作');
+      copyAndLaunchApp('抖音', `snssdk1128://search/result?keyword=${kw}`, '正在打开抖音搜索…');
+    });
+    document.getElementById('demoCopyXhs')?.addEventListener('click', () => {
+      const kw = encodeURIComponent(activeDemoKeyword || '健身动作');
+      copyAndLaunchApp('小红书', `xhsdiscover://search/result?keyword=${kw}`, '正在打开小红书搜索…');
+    });
 
     // Custom dark bottom-sheet picker for weight / reps
     const setPickerModal = document.getElementById('setPickerModal');
