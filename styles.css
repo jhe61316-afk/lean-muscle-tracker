@@ -1229,18 +1229,48 @@ html, body {
 
 .custom-food-form {
   display: grid;
-  grid-template-columns: 110px 2fr 95px 85px 85px 85px auto;
-  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
 }
 
-.custom-food-form input {
+.custom-food-form .cf-slot-field { grid-column: span 1; }
+.custom-food-form .cf-name-field { grid-column: span 3; }
+.custom-food-form .cf-submit-btn {
+  grid-column: 1 / -1;
+  border-radius: 999px;
+  padding: 11px 18px;
+}
+
+.custom-food-form .field { min-width: 0; }
+
+.custom-food-form input,
+.custom-food-form select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 9px 10px;
+  border-radius: 10px;
+  padding: 10px 11px;
   color: var(--text);
-  font-size: 13.5px;
+  font-size: 14px;
   outline: none;
+}
+
+.custom-food-form input:focus,
+.custom-food-form select:focus {
+  border-color: var(--sky);
+}
+
+@media (max-width: 768px) {
+  .custom-food-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+  }
+  .custom-food-form .cf-slot-field,
+  .custom-food-form .cf-name-field {
+    grid-column: 1 / -1;
+  }
 }
 
 /* Swaps */
@@ -2074,8 +2104,6 @@ html, body {
 @media (max-width: 900px) {
   .kpi-grid { grid-template-columns: repeat(2, 1fr); }
   .two-col, .meal-slots, .gap-list, .scenario-steps { grid-template-columns: 1fr; }
-  .custom-food-form { grid-template-columns: repeat(2, 1fr); }
-  .custom-food-form button { grid-column: 1 / -1; }
 }
 
 @media (max-width: 768px) {

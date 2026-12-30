@@ -2618,11 +2618,11 @@
       const carb = Number(document.getElementById('cfCarb').value) || 0;
       const fat = Number(document.getElementById('cfFat').value) || 0;
       if (!name) return;
-      addFood(slot, { name, cal, protein, carb, fat });
+      const entry = { name, cal, protein, carb, fat };
+      saveToMyFoods(entry);
+      addFood(slot, entry);
       e.target.reset();
-      document.getElementById('cfCarb').value = 0;
-      document.getElementById('cfFat').value = 0;
-      showToast(`已添加：${name}`);
+      showToast(`已添加「${name}」并存入食品库`);
     });
 
     // Timer

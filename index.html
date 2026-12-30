@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>薄肌打卡台 · 190cm / 40岁 专属训练与饮食助手</title>
-  <link rel="stylesheet" href="styles.css?v=31" />
+  <link rel="stylesheet" href="styles.css?v=33" />
 </head>
 <body>
   <div class="app-shell">
@@ -408,22 +408,42 @@
         <!-- Custom Food Entry -->
         <div class="card">
           <div class="card-header">
-            <h2>自定义录入食物</h2>
-            <span class="card-sub">不知道精确克重时填估算值即可</span>
+            <div>
+              <h2>自定义录入食物</h2>
+              <p class="card-sub">填估算值即可；添加后自动存进食品库，点开可再用标尺调份量</p>
+            </div>
           </div>
           <form id="customFoodForm" class="custom-food-form">
-            <select id="cfSlot" class="select-input">
-              <option value="meal1">第一餐</option>
-              <option value="snack">下午加餐</option>
-              <option value="meal2">第二餐</option>
-              <option value="extra">应酬/额外</option>
-            </select>
-            <input type="text" id="cfName" placeholder="食物名称，如：清蒸鲈鱼 180g" required />
-            <input type="number" id="cfCal" placeholder="热量 kcal" min="0" required />
-            <input type="number" id="cfProtein" placeholder="蛋白 g" min="0" step="0.5" required />
-            <input type="number" id="cfCarb" placeholder="碳水 g" min="0" step="0.5" value="0" />
-            <input type="number" id="cfFat" placeholder="脂肪 g" min="0" step="0.5" value="0" />
-            <button type="submit" class="primary-btn">添加</button>
+            <label class="field cf-slot-field">
+              <span>添加到餐次</span>
+              <select id="cfSlot" class="select-input">
+                <option value="meal1">第一餐（早餐）</option>
+                <option value="snack">下午加餐</option>
+                <option value="meal2">第二餐（晚餐）</option>
+                <option value="extra">应酬 / 额外</option>
+              </select>
+            </label>
+            <label class="field cf-name-field">
+              <span>食物名称</span>
+              <input type="text" id="cfName" placeholder="如：清蒸鲈鱼" required />
+            </label>
+            <label class="field">
+              <span>热量 (kcal)</span>
+              <input type="number" id="cfCal" placeholder="如 165" min="0" step="1" required />
+            </label>
+            <label class="field">
+              <span>蛋白质 (g)</span>
+              <input type="number" id="cfProtein" placeholder="如 30" min="0" step="0.5" required />
+            </label>
+            <label class="field">
+              <span>碳水 (g)</span>
+              <input type="number" id="cfCarb" placeholder="可选，默认 0" min="0" step="0.5" />
+            </label>
+            <label class="field">
+              <span>脂肪 (g)</span>
+              <input type="number" id="cfFat" placeholder="可选，默认 0" min="0" step="0.5" />
+            </label>
+            <button type="submit" class="primary-btn cf-submit-btn">添加并记入</button>
           </form>
         </div>
       </section>
@@ -748,6 +768,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=32"></script>
+  <script src="app.js?v=33"></script>
 </body>
 </html>
