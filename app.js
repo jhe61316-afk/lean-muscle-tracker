@@ -65,8 +65,8 @@
   };
 
   const WORKOUT_MODES = {
-    bodyweight: ['strengthA', 'strengthB', 'functional', 'isometric', 'cardio', 'rest'],
-    gym: ['gymChest', 'gymBack', 'gymShoulders', 'gymLegs', 'functional', 'isometric', 'gymCore', 'cardio']
+    bodyweight: ['strengthA', 'strengthB', 'climbPull', 'functional', 'isometric', 'cardio', 'rest'],
+    gym: ['gymChest', 'gymBack', 'gymShoulders', 'gymLegs', 'climbPull', 'functional', 'isometric', 'gymCore', 'cardio']
   };
 
   const WORKOUTS = {
@@ -307,6 +307,20 @@
         { id: 'iso_rkc_plank', name: 'RKC 强力平板支撑', target: '3 组 × 30–45 秒', defaultWeight: '自重', defaultReps: '40s', sets: 3, cue: '用力夹臀并把手肘往脚尖方向暗拉，30秒胜过普通2分钟' },
         { id: 'iso_side_plank', name: '侧平板支撑（左右各算）', target: '3 组 × 每侧 30–45 秒', defaultWeight: '自重', defaultReps: '35s', sets: 3, cue: '雕刻侧腰腹人鱼线、预防下背痛' },
         { id: 'iso_hollow_lsit', name: '死虫静控 / L-sit 屈膝静撑', target: '3 组 × 25–40 秒', defaultWeight: '自重', defaultReps: '30s', sets: 3, cue: '下背紧贴地面不留缝，深层腹横肌收紧腰围' }
+      ]
+    },
+    climbPull: {
+      label: '🧗 攀岩引体',
+      mode: 'both',
+      title: '攀岩专项 · 引体 / 锁臂 / 背臂爆发（60 分钟）',
+      desc: '按你 +5kg×12 的基础进阶：爆发拉 → 偏心锁臂 → 握力耐力 → 护肘收尾，每组休足 2–3 分钟',
+      exercises: [
+        { id: 'cl_explosive_pullup', name: '爆发胸触杠引体（重拉快起）', target: '4 组 × 5–6 次', defaultWeight: '+7.5', defaultReps: '6', sets: 4, cue: '模拟动态抓点：用力爆发拉至胸口碰杠，慢放 2 秒，不刷次数' },
+        { id: 'cl_weighted_lockoff', name: '锁臂引体（顶部/90° 各停 3 秒）', target: '4 组 × 3–5 次', defaultWeight: '+5', defaultReps: '4', sets: 4, cue: '攀岩核心能力：拉到顶停 3 秒→降到 90° 停 3 秒→慢放到底' },
+        { id: 'cl_archer_pullup', name: '弓手引体 / 毛巾高低手引体', target: '3 组 × 每侧 4–6 次', defaultWeight: '自重', defaultReps: '5', sets: 3, cue: '练单臂转移力量，一手主拉一手辅助滑动，左右轮换' },
+        { id: 'cl_weighted_chin_slow', name: '负重反握引体（慢离心 4 秒）', target: '3 组 × 6–8 次', defaultWeight: '+10', defaultReps: '6', sets: 3, cue: '强攻二头与下背厚度，4 秒超慢下放大幅强化肌腱抗拉' },
+        { id: 'cl_towel_hang', name: '毛巾握悬垂静挂（抓握力）', target: '3 组 × 25–40 秒', defaultWeight: '自重', defaultReps: '30s', sets: 3, cue: '两手抓毛巾绕过单杠沉肩挂住，直接迁移到攀岩捏点/指力' },
+        { id: 'cl_scapular_face', name: '肩胛引体 + 绳索/弹力带面拉', target: '3 组 × 12–15 次', defaultWeight: '自重', defaultReps: '15', sets: 3, cue: '40 岁攀岩必做护肘护肩收尾，远离网球肘和肩撞击' }
       ]
     }
   };
@@ -800,7 +814,7 @@
   }
 
   function getTargets(day) {
-    const isStrength = ['strengthA', 'strengthB', 'gymChest', 'gymBack', 'gymShoulders', 'gymLegs', 'functional'].includes(day.workoutType);
+    const isStrength = ['strengthA', 'strengthB', 'gymChest', 'gymBack', 'gymShoulders', 'gymLegs', 'functional', 'climbPull'].includes(day.workoutType);
     return {
       cal: isStrength ? Number(store.settings.calTrain) : Number(store.settings.calRest),
       protein: Number(store.settings.protein),
