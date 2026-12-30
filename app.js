@@ -361,6 +361,7 @@
 
   const FOOD_CATEGORIES = [
     { id: 'all', label: '全部' },
+    { id: 'mine', label: '⭐ 我拍过的' },
     { id: 'meat', label: '🥩 肉蛋海鲜' },
     { id: 'veg', label: '🥦 蔬菜' },
     { id: 'fruit', label: '🍎 水果' },
@@ -1705,19 +1706,39 @@
 
     const qGrid = document.getElementById('quickFoodGrid');
     const qStr = (foodLibQuery || '').trim().toLowerCase();
-    const filteredFoods = QUICK_FOODS.filter(f => {
-      const catOk = activeFoodCat === 'all' || f.cat === activeFoodCat;
-      if (!catOk) return false;
+    const myLibItems = (store.myFoods || []).map(f => ({
+      cat: 'mine',
+      name: f.name,
+      unit: f.weight || '已保存',
+      cal: f.cal,
+      protein: f.protein,
+      carb: f.carb || 0,
+      fat: f.fat || 0,
+      alcohol: f.alcohol || 0,
+      thumb: f.thumb || ''
+    }));
+    const pool = activeFoodCat === 'mine'
+      ? myLibItems
+      : activeFoodCat === 'all'
+        ? [...myLibItems, ...QUICK_FOODS]
+        : QUICK_FOODS.filter(f => f.cat === activeFoodCat);
+
+    const filteredFoods = pool.filter(f => {
       if (!qStr) return true;
       return `${f.name} ${f.unit || ''}`.toLowerCase().includes(qStr);
     });
 
     qGrid.innerHTML = filteredFoods.length === 0
-      ? `<div class="empty-hint" style="grid-column:1/-1;">没有找到匹配的食材，可以试试上面 AI 识图或下方自定义录入</div>`
+      ? `<div class="empty-hint" style="grid-column:1/-1;">${activeFoodCat === 'mine' ? '还没有拍过/保存的食物，上方拍一张识别后就会自动存进来' : '没有找到匹配的食材，可以试试上面 AI 识图或下方自定义录入'}</div>`
       : filteredFoods.map((f, idx) => `
       <button class="qf-btn" data-qidx="${idx}">
-        <div class="qf-name">${f.name}</div>
-        <div class="qf-meta">${f.cal} kcal · 蛋白 ${f.protein}g${f.unit ? ` · ${f.unit}` : ''}</div>
+        <div class="food-entry-main">
+          ${f.thumb ? `<img src="${f.thumb}" class="food-thumb" style="width:32px;height:32px;" alt="${f.name}" />` : ''}
+          <div>
+            <div class="qf-name">${f.cat === 'mine' ? '⭐ ' : ''}${f.name}</div>
+            <div class="qf-meta">${f.cal} kcal · 蛋白 ${f.protein}g${f.unit ? ` · ${f.unit}` : ''}</div>
+          </div>
+        </div>
       </button>
     `).join('');
 
@@ -1731,7 +1752,8 @@
           protein: food.protein,
           carb: food.carb,
           fat: food.fat,
-          alcohol: food.alcohol || 0
+          alcohol: food.alcohol || 0,
+          ...(food.thumb ? { thumb: food.thumb } : {})
         });
         showToast(`已添加到「${MEAL_SLOTS.find(s => s.id === slot).title}」`);
       });
@@ -1844,6 +1866,7 @@
       existing.carb = entry.carb;
       existing.fat = entry.fat;
       existing.alcohol = entry.alcohol || 0;
+      if (entry.thumb) existing.thumb = entry.thumb;
       existing.uses = (existing.uses || 1) + 1;
       existing.lastUsed = Date.now();
     } else {
@@ -1855,6 +1878,7 @@
         carb: entry.carb,
         fat: entry.fat,
         alcohol: entry.alcohol || 0,
+        thumb: entry.thumb || '',
         uses: 1,
         lastUsed: Date.now()
       });
@@ -2781,7 +2805,7 @@
       document.getElementById('brandMatchList').hidden = true;
       clearPendingPhoto();
       pendingResult = null;
-      showToast(`已记入「${MEAL_SLOTS.find(s => s.id === slot).title}」`);
+      showToast(`已记入并自动保存到食品库「⭐ 我拍过的」`);
     });
 
     document.getElementById('srCancelBtn').addEventListener('click', () => {
