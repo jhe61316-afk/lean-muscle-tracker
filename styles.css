@@ -466,6 +466,72 @@ html, body {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-left: 3px solid var(--amber);
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.gap-item.clickable {
+  cursor: pointer;
+}
+
+.gap-item.clickable:hover {
+  background: var(--surface-3);
+  border-color: var(--border-strong);
+}
+
+.gap-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.gap-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gap-chevron {
+  font-size: 11px;
+  color: var(--sky);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.gap-expand {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gap-checklist {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.gap-checklist li::before {
+  content: '○ ';
+  color: var(--amber);
+  font-weight: 700;
+}
+
+.gap-jump-btn {
+  align-self: flex-start;
+  margin-top: 2px;
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .gap-item.ok { border-left-color: var(--green); }

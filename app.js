@@ -959,7 +959,14 @@
         type: pDiff > 60 ? 'alert' : 'warn',
         icon: '🥩',
         title: `蛋白质还差 ${pDiff} g`,
-        detail: `可立刻补：约 ${scoops} 勺蛋白粉，或 ${chicken}g 熟鸡胸肉 / 瘦牛肉，或无糖希腊酸奶 + 2 个蛋。`
+        detail: `点击查看快速补齐方案（还差约 ${scoops} 勺蛋白粉）`,
+        items: [
+          `乳清蛋白粉：约 ${scoops} 勺（最快 30 秒搞定）`,
+          `熟鸡胸肉 / 瘦牛肉：约 ${chicken} g`,
+          `或：无糖希腊酸奶 1 杯 + 水煮蛋 2 个（约 26 g 蛋白）`
+        ],
+        actionLabel: '去饮食打卡补蛋白 →',
+        actionTab: 'diet'
       });
     } else {
       gaps.push({
@@ -970,28 +977,37 @@
       });
     }
 
-    // 2. Calorie / Under-eating warning (tailored to user!)
+    // 2. Calorie / Under-eating warning
     const cDiff = t.cal - n.cal;
     if (n.cal === 0) {
       gaps.push({
         type: 'info',
         icon: '🍽️',
         title: '还没录入今日饮食',
-        detail: '去「饮食打卡」一键点选 Nutri-Brex、酸奶、蛋白粉和晚餐，系统会马上算出缺口。'
+        detail: '点击展开或直接去「饮食打卡」一键添加今天的食物。',
+        items: ['第一餐：Nutri-Brex / 酸奶 / 水煮蛋', '下午加餐：乳清蛋白粉 1 勺', '第二餐：瘦肉/鱼虾 + 主食 + 蔬菜'],
+        actionLabel: '去饮食打卡 →',
+        actionTab: 'diet'
       });
     } else if (n.cal < 1450) {
       gaps.push({
         type: 'alert',
         icon: '⚠️',
         title: `热量过低（距目标还差 ${cDiff} kcal）`,
-        detail: '低于 1500 kcal 容易触发“节能保脂 + 掉肌肉”——正是 18% 体脂卡住的原因。请优先加瘦肉和蛋白粉。'
+        detail: '低于 1500 kcal 容易触发“节能保脂 + 掉肌肉”，点击看补齐建议。',
+        items: ['优先把瘦肉和蛋白粉补够，不要饿瘦', `当前仅 ${n.cal} kcal，目标 ${t.cal} kcal`],
+        actionLabel: '去饮食打卡加餐 →',
+        actionTab: 'diet'
       });
     } else if (cDiff < -220) {
       gaps.push({
         type: 'warn',
         icon: '📊',
         title: `今日热量略超 ${Math.abs(cDiff)} kcal`,
-        detail: '不用绝食补救！今晚多走 2,500–3,000 步即可抵消；明天继续按正常高蛋白执行。'
+        detail: '不用绝食补救！点击看轻松抵消方案。',
+        items: ['今晚或明天多走 2,500–3,000 步即可抵消', '明天照常按正常高蛋白节奏执行'],
+        actionLabel: '看吃撑补救方案 →',
+        actionTab: 'swaps'
       });
     } else {
       gaps.push({
@@ -1002,13 +1018,17 @@
       });
     }
 
-    // 3. Training gap
+    // 3. Training gap (full clickable exercise checklist!)
     if (ws.missingExercises.length > 0) {
+      const remainSets = Math.max(0, ws.totalSets - ws.doneSets);
       gaps.push({
         type: 'info',
         icon: '⚡',
-        title: `今日「${ws.workout.label}」未完成`,
-        detail: `还剩：${ws.missingExercises.slice(0, 3).join('、')}${ws.missingExercises.length > 3 ? ' 等' : ''}。`
+        title: `今日「${ws.workout.label}」还差 ${remainSets} 组`,
+        detail: `点击展开查看 ${ws.missingExercises.length} 个未完成的动作明细`,
+        items: ws.missingExercises,
+        actionLabel: '去训练打卡完成 →',
+        actionTab: 'workout'
       });
     } else {
       gaps.push({
@@ -1020,12 +1040,16 @@
     }
 
     // 4. Water / Steps / Sleep / Alcohol
-    if ((day.water || 0) < t.water * 0.75) {
+    const waterRemain = Math.max(0, t.water - (day.water || 0));
+    if (waterRemain > t.water * 0.25) {
       gaps.push({
         type: 'warn',
         icon: '💧',
-        title: `饮水还差 ${Math.max(0, t.water - (day.water || 0))} ml`,
-        detail: '高蛋白饮食 + 减脂期多喝水能明显减少假性饥饿，帮代谢提速。'
+        title: `饮水还差 ${waterRemain} ml`,
+        detail: `已喝 ${day.water || 0} / ${t.water} ml，点击去滑动水瓶记录`,
+        items: [`还可以再喝约 ${Math.ceil(waterRemain / 250)} 杯（按每杯 250ml 计）`],
+        actionLabel: '去水瓶打卡 →',
+        actionTab: 'diet'
       });
     }
 
@@ -1034,34 +1058,81 @@
         type: 'alert',
         icon: '🍺',
         title: `已记录 ${n.alcohol} 份酒精`,
-        detail: '身体会优先代谢酒精、暂停燃脂。多喝 500ml 水，点「替代方案 → 今晚应酬」看第二天回收步骤。'
+        detail: '身体会优先代谢酒精、暂停燃脂。点击查看控损回收方案。',
+        items: ['多喝 500 ml 水帮助代谢', '明天别绝食，正常高蛋白 + 多走 1 万步'],
+        actionLabel: '看应酬控损方案 →',
+        actionTab: 'swaps'
       });
     } else if (day.steps !== '' && Number(day.steps) < t.steps * 0.75) {
+      const sDiff = Math.max(0, t.steps - Number(day.steps));
       gaps.push({
         type: 'warn',
         icon: '🚶',
-        title: `步数还差 ${Math.max(0, t.steps - Number(day.steps))} 步`,
-        detail: '饭后走 20 分钟既控糖又能稳稳拉高全天燃脂缺口。'
+        title: `步数还差 ${sDiff} 步`,
+        detail: `饭后走 ${Math.max(10, Math.round(sDiff / 100))} 分钟即可轻松达标`,
+        items: [`当前 ${day.steps} 步 / 目标 ${t.steps} 步`],
+        actionLabel: '去填今日步数',
+        actionFocus: 'inputSteps'
       });
     } else if (day.sleep !== '' && Number(day.sleep) < t.sleep) {
       gaps.push({
         type: 'warn',
         icon: '😴',
         title: `昨晚睡眠偏少（${day.sleep}h）`,
-        detail: '40 岁练薄肌恢复是核心，今晚尽量早睡 30–60 分钟，降低皮质醇。'
+        detail: '40 岁恢复是核心，今晚尽量早睡 30–60 分钟。',
+        items: [`目标 ${t.sleep} 小时，还差 ${(t.sleep - Number(day.sleep)).toFixed(1)} 小时`],
+        actionLabel: '修改睡眠时长',
+        actionFocus: 'inputSleep'
       });
     }
 
     const container = document.getElementById('gapList');
-    container.innerHTML = gaps.map(g => `
-      <div class="gap-item ${g.type}">
-        <div class="gap-icon">${g.icon}</div>
-        <div>
-          <div class="gap-title">${g.title}</div>
-          <div class="gap-detail">${g.detail}</div>
+    container.innerHTML = gaps.map((g, i) => {
+      const hasExpand = Boolean((g.items && g.items.length) || g.actionTab || g.actionFocus);
+      return `
+        <div class="gap-item ${g.type} ${hasExpand ? 'clickable' : ''}" data-gidx="${i}">
+          <div class="gap-icon">${g.icon}</div>
+          <div class="gap-body">
+            <div class="gap-head-row">
+              <div class="gap-title">${g.title}</div>
+              ${hasExpand ? `<span class="gap-chevron">展开详情 ▾</span>` : ''}
+            </div>
+            <div class="gap-detail">${g.detail}</div>
+            ${hasExpand ? `
+              <div class="gap-expand" hidden>
+                ${g.items ? `<ul class="gap-checklist">${g.items.map(it => `<li>${it}</li>`).join('')}</ul>` : ''}
+                ${g.actionTab ? `<button type="button" class="gap-jump-btn" data-tab="${g.actionTab}">${g.actionLabel}</button>` : ''}
+                ${g.actionFocus ? `<button type="button" class="gap-jump-btn" data-focus="${g.actionFocus}">${g.actionLabel}</button>` : ''}
+              </div>
+            ` : ''}
+          </div>
         </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
+
+    container.querySelectorAll('.gap-item.clickable').forEach(card => {
+      card.addEventListener('click', e => {
+        const jumpBtn = e.target.closest('.gap-jump-btn');
+        if (jumpBtn) {
+          e.stopPropagation();
+          if (jumpBtn.dataset.tab) {
+            if (jumpBtn.dataset.tab === 'swaps' && card.textContent.includes('酒精')) activeScenario = 'drinking';
+            if (jumpBtn.dataset.tab === 'swaps' && card.textContent.includes('略超')) activeScenario = 'overate';
+            switchTab(jumpBtn.dataset.tab);
+            if (jumpBtn.dataset.tab === 'swaps') renderSwaps();
+          } else if (jumpBtn.dataset.focus) {
+            const el = document.getElementById(jumpBtn.dataset.focus);
+            if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus(); }
+          }
+          return;
+        }
+        const exp = card.querySelector('.gap-expand');
+        const chev = card.querySelector('.gap-chevron');
+        if (!exp) return;
+        exp.hidden = !exp.hidden;
+        if (chev) chev.textContent = exp.hidden ? '展开详情 ▾' : '收起 ▴';
+      });
+    });
   }
 
   function renderWeekStrip() {
