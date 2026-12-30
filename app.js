@@ -1591,19 +1591,35 @@
     });
   }
 
-  let editingFoodRef = null; // { slot, idx }
+  let editingFoodRef = null; // { slot, idx, baseName, baseCal, baseProtein, baseCarb, baseFat }
 
   function openEditFoodModal(slot, idx) {
     const d = getDay(currentDate);
     const item = d.foods[slot]?.[idx];
     if (!item) return;
-    editingFoodRef = { slot, idx };
-    document.getElementById('efName').value = item.name || '';
+    const rawName = (item.name || '').trim();
+    const multMatch = rawName.match(/\s*×\s*(\d+(?:\.\d+)?)$/);
+    const curMult = multMatch ? (Number(multMatch[1]) || 1) : 1;
+    const baseName = multMatch ? rawName.slice(0, multMatch.index).trim() : rawName;
+    const baseCal = (Number(item.cal) || 0) / curMult;
+    const baseProtein = (Number(item.protein) || 0) / curMult;
+    const baseCarb = (Number(item.carb) || 0) / curMult;
+    const baseFat = (Number(item.fat) || 0) / curMult;
+    editingFoodRef = { slot, idx, baseName, baseCal, baseProtein, baseCarb, baseFat };
+
+    document.getElementById('efName').value = rawName;
     document.getElementById('efSlot').value = slot;
     document.getElementById('efCal').value = Math.round(Number(item.cal) || 0);
     document.getElementById('efProtein').value = Math.round((Number(item.protein) || 0) * 10) / 10;
     document.getElementById('efCarb').value = Math.round((Number(item.carb) || 0) * 10) / 10;
     document.getElementById('efFat').value = Math.round((Number(item.fat) || 0) * 10) / 10;
+
+    const ruler = document.getElementById('efRuler');
+    if (ruler) {
+      const clamped = Math.min(5, Math.max(0.25, Math.round(curMult * 4) / 4));
+      ruler.value = clamped;
+      document.getElementById('efRulerVal').textContent = `${clamped}×`;
+    }
     document.getElementById('editFoodModal').hidden = false;
   }
 
@@ -2564,27 +2580,22 @@
     const editFoodModal = document.getElementById('editFoodModal');
     document.getElementById('closeEditFoodBtn').addEventListener('click', () => editFoodModal.hidden = true);
     editFoodModal.addEventListener('click', e => { if (e.target === editFoodModal) editFoodModal.hidden = true; });
-    document.querySelectorAll('.ef-mult').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const m = Number(btn.dataset.mult) || 1;
-        document.getElementById('efCal').value = Math.round((Number(document.getElementById('efCal').value) || 0) * m);
-        document.getElementById('efProtein').value = Math.round((Number(document.getElementById('efProtein').value) || 0) * m * 10) / 10;
-        document.getElementById('efCarb').value = Math.round((Number(document.getElementById('efCarb').value) || 0) * m * 10) / 10;
-        document.getElementById('efFat').value = Math.round((Number(document.getElementById('efFat').value) || 0) * m * 10) / 10;
-        // Visibly update the food name with the multiplier (e.g. "咖喱饭 ×2"), merging if already present
-        const nameEl = document.getElementById('efName');
-        const curName = nameEl.value.trim();
-        const prevMatch = curName.match(/\s*×\s*(\d+(?:\.\d+)?)$/);
-        if (prevMatch) {
-          const combined = Math.round(Number(prevMatch[1]) * m * 100) / 100;
-          const base = curName.slice(0, prevMatch.index).trim();
-          nameEl.value = combined === 1 ? base : `${base} ×${combined}`;
-        } else if (m !== 1) {
-          nameEl.value = `${curName} ×${m}`;
-        }
-        showToast(`已按 ×${m} 换算并标记：${nameEl.value}`);
+    // Sliding portion ruler (calculates cleanly from base unit, zero rounding drift!)
+    const efRuler = document.getElementById('efRuler');
+    if (efRuler) {
+      efRuler.addEventListener('input', () => {
+        if (!editingFoodRef) return;
+        const m = Number(efRuler.value) || 1;
+        document.getElementById('efRulerVal').textContent = `${m}×`;
+        document.getElementById('efCal').value = Math.round(editingFoodRef.baseCal * m);
+        document.getElementById('efProtein').value = Math.round(editingFoodRef.baseProtein * m * 10) / 10;
+        document.getElementById('efCarb').value = Math.round(editingFoodRef.baseCarb * m * 10) / 10;
+        document.getElementById('efFat').value = Math.round(editingFoodRef.baseFat * m * 10) / 10;
+        document.getElementById('efName').value = m === 1
+          ? editingFoodRef.baseName
+          : `${editingFoodRef.baseName} ×${m}`;
       });
-    });
+    }
     document.getElementById('efSaveBtn').addEventListener('click', () => {
       if (!editingFoodRef) return;
       const d = getDay(currentDate);
