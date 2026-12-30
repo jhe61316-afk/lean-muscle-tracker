@@ -1322,31 +1322,25 @@
           </div>
           <div class="sets-grid">
             ${sets.map((s, idx) => {
-              const weightOpts = ['自重', '+2.5', '+5', '+7.5', '+10', '+12.5', '+15', '+17.5', '+20', '+25', '5', '7.5', '10', '12', '14', '16', '18', '20', '25', '30', '35', '40', '45', '50', '60', '70', '80', '90', '100', '轻松', '日常', '放松', '恢复', '自选'];
               const curW = String(s.weight ?? '自重');
-              if (!weightOpts.includes(curW)) weightOpts.unshift(curW);
-
-              const repsOpts = ['3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '18', '20', '25', '30', '20s', '30s', '35s', '40s', '45s', '50s', '60s', '10分', '20分', '30分', '45分', '7.5h', '8000', '10000'];
               const curR = String(s.reps ?? '10');
-              if (!repsOpts.includes(curR)) repsOpts.unshift(curR);
-
+              const wLabel = /^[+-]?\d+(\.\d+)?$/.test(curW) ? `${curW} kg` : curW;
+              const rLabel = /^\d+$/.test(curR) ? `${curR} 次` : curR;
               return `
                 <div class="set-row ${s.done ? 'done' : ''}">
                   <input type="checkbox" class="set-check" data-ex="${ex.id}" data-idx="${idx}" ${s.done ? 'checked' : ''} />
                   <span class="set-label">第 ${idx + 1} 组</span>
-                  <label class="set-field">
-                    <span class="set-unit">负重</span>
-                    <select class="set-input" data-ex="${ex.id}" data-idx="${idx}" data-field="weight" aria-label="负重">
-                      ${weightOpts.map(opt => `<option value="${opt}" ${opt === curW ? 'selected' : ''}>${opt}</option>`).join('')}
-                    </select>
-                  </label>
+                  <div class="set-field">
+                    <button type="button" class="set-pill-btn" data-ex="${ex.id}" data-idx="${idx}" data-field="weight" aria-label="选择负重">
+                      <span>${wLabel}</span><span class="set-pill-caret">▾</span>
+                    </button>
+                  </div>
                   <span class="set-times">×</span>
-                  <label class="set-field">
-                    <span class="set-unit">次数</span>
-                    <select class="set-input" data-ex="${ex.id}" data-idx="${idx}" data-field="reps" aria-label="次数或时长">
-                      ${repsOpts.map(opt => `<option value="${opt}" ${opt === curR ? 'selected' : ''}>${opt}</option>`).join('')}
-                    </select>
-                  </label>
+                  <div class="set-field">
+                    <button type="button" class="set-pill-btn" data-ex="${ex.id}" data-idx="${idx}" data-field="reps" aria-label="选择次数或时长">
+                      <span>${rLabel}</span><span class="set-pill-caret">▾</span>
+                    </button>
+                  </div>
                 </div>
               `;
             }).join('')}
@@ -1365,12 +1359,9 @@
       });
     });
 
-    list.querySelectorAll('.set-input').forEach(inp => {
-      inp.addEventListener('change', () => {
-        const d = getDay(currentDate);
-        d.sets[inp.dataset.ex][Number(inp.dataset.idx)][inp.dataset.field] = inp.value;
-        saveStore();
-        renderAll();
+    list.querySelectorAll('.set-pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        openSetPicker(btn.dataset.ex, Number(btn.dataset.idx), btn.dataset.field);
       });
     });
 
@@ -1742,6 +1733,41 @@
   }
 
   let activeDemoExId = null;
+
+  function openSetPicker(exId, idx, field) {
+    const d = getDay(currentDate);
+    const setObj = d.sets[exId]?.[idx];
+    if (!setObj) return;
+    const isWeight = field === 'weight';
+    const cur = String(setObj[field] ?? (isWeight ? '自重' : '10'));
+    const opts = isWeight
+      ? ['自重', '+2.5', '+5', '+7.5', '+10', '+12.5', '+15', '+17.5', '+20', '+25', '5', '7.5', '10', '12', '14', '16', '18', '20', '25', '30', '35', '40', '45', '50', '60', '70', '80', '90', '100', '轻松', '日常']
+      : ['3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '18', '20', '25', '30', '20s', '30s', '35s', '40s', '45s', '50s', '60s', '10分', '20分', '30分', '45分', '7.5h', '8000', '10000'];
+    if (!opts.includes(cur)) opts.unshift(cur);
+
+    document.getElementById('setPickerTitle').textContent = isWeight
+      ? `第 ${idx + 1} 组 · 选择负重 (kg)`
+      : `第 ${idx + 1} 组 · 选择次数 / 时长`;
+
+    const grid = document.getElementById('setPickerGrid');
+    grid.innerHTML = opts.map(v => {
+      const lbl = isWeight
+        ? (/^[+-]?\d+(\.\d+)?$/.test(v) ? `${v} kg` : v)
+        : (/^\d+$/.test(v) ? `${v} 次` : v);
+      return `<button type="button" class="picker-chip ${v === cur ? 'active' : ''}" data-val="${v}">${lbl}</button>`;
+    }).join('');
+
+    grid.querySelectorAll('.picker-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        setObj[field] = chip.dataset.val;
+        saveStore();
+        document.getElementById('setPickerModal').hidden = true;
+        renderAll();
+      });
+    });
+
+    document.getElementById('setPickerModal').hidden = false;
+  }
 
   function openExerciseDemo(ex) {
     activeDemoExId = ex.id;
@@ -3116,6 +3142,11 @@
     const demoModal = document.getElementById('demoModal');
     document.getElementById('closeDemoModalBtn').addEventListener('click', () => demoModal.hidden = true);
     demoModal.addEventListener('click', e => { if (e.target === demoModal) demoModal.hidden = true; });
+
+    // Custom dark bottom-sheet picker for weight / reps
+    const setPickerModal = document.getElementById('setPickerModal');
+    document.getElementById('closeSetPickerBtn').addEventListener('click', () => setPickerModal.hidden = true);
+    setPickerModal.addEventListener('click', e => { if (e.target === setPickerModal) setPickerModal.hidden = true; });
     document.getElementById('demoSaveUrlBtn').addEventListener('click', () => {
       if (!activeDemoExId) return;
       const url = document.getElementById('demoCustomUrlInput').value.trim();
