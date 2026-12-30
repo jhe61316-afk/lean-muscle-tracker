@@ -65,8 +65,8 @@
   };
 
   const WORKOUT_MODES = {
-    bodyweight: ['strengthA', 'strengthB', 'cardio', 'rest'],
-    gym: ['gymChest', 'gymBack', 'gymShoulders', 'gymLegs', 'gymCore', 'cardio']
+    bodyweight: ['strengthA', 'strengthB', 'functional', 'isometric', 'cardio', 'rest'],
+    gym: ['gymChest', 'gymBack', 'gymShoulders', 'gymLegs', 'functional', 'isometric', 'gymCore', 'cardio']
   };
 
   const WORKOUTS = {
@@ -281,6 +281,32 @@
         { id: 'gym_hang_leg', name: '悬垂直腿 / 屈膝举腿', target: '4 组 × 10–15 次', defaultWeight: '自重', defaultReps: '12', sets: 4, cue: '卷骨盆向上，下落不荡秋千' },
         { id: 'gym_cable_crunch', name: '龙门架跪姿卷腹', target: '3 组 × 12–15 次', defaultWeight: '25', defaultReps: '12', sets: 3, cue: '用腹肌发力卷胸口向膝盖' },
         { id: 'gym_ab_wheel', name: '健腹轮 / 平板支撑', target: '3 组 × 10–15 次', defaultWeight: '自重', defaultReps: '12', sets: 3, cue: '全程夹臀收腹，绝不塌腰' }
+      ]
+    },
+    functional: {
+      label: '功能性',
+      mode: 'both',
+      title: '功能性训练（约 60 分钟 · 爆发力 / 稳定 / 燃脂）',
+      desc: '5 分钟热身 + 45 分钟复合循环 + 10 分钟拉伸；提升 40 岁心肺、协调与真实体能',
+      exercises: [
+        { id: 'fn_kettlebell_swing', name: '壶铃摆荡 / 哑铃髋铰链摆荡', target: '4 组 × 15–20 次', defaultWeight: '16', defaultReps: '18', sets: 4, cue: '臀部发力蹬髋弹起，不靠腰和手臂硬拎' },
+        { id: 'fn_farmers_walk', name: '农夫行走（双侧负重）', target: '4 组 × 30–40 米 / 45 秒', defaultWeight: '20', defaultReps: '40s', sets: 4, cue: '挺胸沉肩走直线，握力/上背/核心同步爆燃' },
+        { id: 'fn_bear_crawl', name: '熊爬（前爬+后退）', target: '3 组 × 30–40 秒', defaultWeight: '自重', defaultReps: '35s', sets: 3, cue: '膝盖离地 2cm，腰背平如桌面，核心拉满' },
+        { id: 'fn_walking_lunge', name: '行走箭步蹲 / 交替弓步跳', target: '3 组 × 每侧 10–12 次', defaultWeight: '自重', defaultReps: '12', sets: 3, cue: '下盘稳定 + 拉高心率，兼顾臀腿线条' },
+        { id: 'fn_pallof_burpee', name: '抗旋转推举 / 简化波比跳', target: '3 组 × 10–12 次', defaultWeight: '自重', defaultReps: '12', sets: 3, cue: '核心紧绷不扭转，最后一组把心率拉起来' }
+      ]
+    },
+    isometric: {
+      label: '静态训练',
+      mode: 'both',
+      title: '静态 / 等长训练（护关节 + 核心极致紧致）',
+      desc: '零冲击、超强韧带与深层核心；可单练 45–60 分钟，或力量日末尾挑 2 个收尾',
+      exercises: [
+        { id: 'iso_dead_hang', name: '单杠悬垂静挂（沉肩/放松交替）', target: '4 组 × 30–45 秒', defaultWeight: '自重', defaultReps: '40s', sets: 4, cue: '大高个护肩/减压脊柱神动作，顺便拉满握力' },
+        { id: 'iso_wall_sit', name: '靠墙静蹲（大腿与地面平行）', target: '4 组 × 45–60 秒', defaultWeight: '自重', defaultReps: '50s', sets: 4, cue: '膝盖不超脚尖，保护膝关节、练出股四头肌耐力' },
+        { id: 'iso_rkc_plank', name: 'RKC 强力平板支撑', target: '3 组 × 30–45 秒', defaultWeight: '自重', defaultReps: '40s', sets: 3, cue: '用力夹臀并把手肘往脚尖方向暗拉，30秒胜过普通2分钟' },
+        { id: 'iso_side_plank', name: '侧平板支撑（左右各算）', target: '3 组 × 每侧 30–45 秒', defaultWeight: '自重', defaultReps: '35s', sets: 3, cue: '雕刻侧腰腹人鱼线、预防下背痛' },
+        { id: 'iso_hollow_lsit', name: '死虫静控 / L-sit 屈膝静撑', target: '3 组 × 25–40 秒', defaultWeight: '自重', defaultReps: '30s', sets: 3, cue: '下背紧贴地面不留缝，深层腹横肌收紧腰围' }
       ]
     }
   };
@@ -590,7 +616,7 @@
   }
 
   function getTargets(day) {
-    const isStrength = ['strengthA', 'strengthB', 'gymChest', 'gymBack', 'gymShoulders', 'gymLegs'].includes(day.workoutType);
+    const isStrength = ['strengthA', 'strengthB', 'gymChest', 'gymBack', 'gymShoulders', 'gymLegs', 'functional'].includes(day.workoutType);
     return {
       cal: isStrength ? Number(store.settings.calTrain) : Number(store.settings.calRest),
       protein: Number(store.settings.protein),
