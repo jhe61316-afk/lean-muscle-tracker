@@ -801,10 +801,34 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 9px 11px;
   background: var(--surface-2);
-  border-radius: 9px;
+  border: 1px solid transparent;
+  border-radius: 10px;
   font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.food-entry:hover {
+  border-color: rgba(56, 189, 248, 0.35);
+  background: var(--surface-3);
+}
+
+.food-edit-hint {
+  font-size: 11px;
+  color: var(--sky);
+  margin-left: 6px;
+  opacity: 0.8;
+}
+
+.ef-mult-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
 }
 
 .food-entry-meta {

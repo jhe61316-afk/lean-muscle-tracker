@@ -1447,11 +1447,11 @@
             ${items.length === 0
               ? `<div class="empty-hint">暂未记录，可在下方一键添加</div>`
               : items.map((item, idx) => `
-                  <div class="food-entry">
+                  <div class="food-entry" data-slot="${slot.id}" data-idx="${idx}" title="点击修改克重与营养数字">
                     <div class="food-entry-main">
                       ${item.thumb ? `<img src="${item.thumb}" class="food-thumb" data-slot="${slot.id}" data-idx="${idx}" alt="${item.name}" title="点击查看大图" />` : ''}
                       <div>
-                        <div>${item.name}</div>
+                        <div>${item.name}<span class="food-edit-hint">✎ 改数值</span></div>
                         <div class="food-entry-meta">${item.cal} kcal · 蛋白 ${item.protein}g · 碳水 ${item.carb || 0}g · 脂肪 ${item.fat || 0}g${item.alcohol ? ' · 🍺酒精' : ''}</div>
                       </div>
                     </div>
@@ -1464,8 +1464,16 @@
       `;
     }).join('');
 
+    slotsEl.querySelectorAll('.food-entry').forEach(row => {
+      row.addEventListener('click', e => {
+        if (e.target.closest('.food-del') || e.target.closest('.food-thumb')) return;
+        openEditFoodModal(row.dataset.slot, Number(row.dataset.idx));
+      });
+    });
+
     slotsEl.querySelectorAll('.food-del').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
         const d = getDay(currentDate);
         d.foods[btn.dataset.slot].splice(Number(btn.dataset.idx), 1);
         saveStore();
@@ -1474,7 +1482,8 @@
     });
 
     slotsEl.querySelectorAll('.food-thumb').forEach(img => {
-      img.addEventListener('click', () => {
+      img.addEventListener('click', e => {
+        e.stopPropagation();
         const d = getDay(currentDate);
         const item = d.foods[img.dataset.slot]?.[Number(img.dataset.idx)];
         if (item?.thumb) {
@@ -1504,6 +1513,22 @@
         showToast(`已添加到「${MEAL_SLOTS.find(s => s.id === slot).title}」`);
       });
     });
+  }
+
+  let editingFoodRef = null; // { slot, idx }
+
+  function openEditFoodModal(slot, idx) {
+    const d = getDay(currentDate);
+    const item = d.foods[slot]?.[idx];
+    if (!item) return;
+    editingFoodRef = { slot, idx };
+    document.getElementById('efName').value = item.name || '';
+    document.getElementById('efSlot').value = slot;
+    document.getElementById('efCal').value = Math.round(Number(item.cal) || 0);
+    document.getElementById('efProtein').value = Math.round((Number(item.protein) || 0) * 10) / 10;
+    document.getElementById('efCarb').value = Math.round((Number(item.carb) || 0) * 10) / 10;
+    document.getElementById('efFat').value = Math.round((Number(item.fat) || 0) * 10) / 10;
+    document.getElementById('editFoodModal').hidden = false;
   }
 
   function addFood(slot, food) {
@@ -2444,6 +2469,57 @@
     document.getElementById('srCancelBtn').addEventListener('click', () => {
       document.getElementById('smartResultCard').hidden = true;
       pendingResult = null;
+    });
+
+    // Edit logged food modal
+    const editFoodModal = document.getElementById('editFoodModal');
+    document.getElementById('closeEditFoodBtn').addEventListener('click', () => editFoodModal.hidden = true);
+    editFoodModal.addEventListener('click', e => { if (e.target === editFoodModal) editFoodModal.hidden = true; });
+    document.querySelectorAll('.ef-mult').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const m = Number(btn.dataset.mult) || 1;
+        document.getElementById('efCal').value = Math.round((Number(document.getElementById('efCal').value) || 0) * m);
+        document.getElementById('efProtein').value = Math.round((Number(document.getElementById('efProtein').value) || 0) * m * 10) / 10;
+        document.getElementById('efCarb').value = Math.round((Number(document.getElementById('efCarb').value) || 0) * m * 10) / 10;
+        document.getElementById('efFat').value = Math.round((Number(document.getElementById('efFat').value) || 0) * m * 10) / 10;
+        showToast(`已按 ×${m} 缩放数值`);
+      });
+    });
+    document.getElementById('efSaveBtn').addEventListener('click', () => {
+      if (!editingFoodRef) return;
+      const d = getDay(currentDate);
+      const orig = d.foods[editingFoodRef.slot]?.[editingFoodRef.idx];
+      if (!orig) return;
+      const newSlot = document.getElementById('efSlot').value;
+      const updated = {
+        ...orig,
+        name: document.getElementById('efName').value.trim() || orig.name,
+        cal: Math.round(Number(document.getElementById('efCal').value) || 0),
+        protein: Math.round((Number(document.getElementById('efProtein').value) || 0) * 10) / 10,
+        carb: Math.round((Number(document.getElementById('efCarb').value) || 0) * 10) / 10,
+        fat: Math.round((Number(document.getElementById('efFat').value) || 0) * 10) / 10
+      };
+      if (newSlot !== editingFoodRef.slot) {
+        d.foods[editingFoodRef.slot].splice(editingFoodRef.idx, 1);
+        d.foods[newSlot].push(updated);
+      } else {
+        d.foods[editingFoodRef.slot][editingFoodRef.idx] = updated;
+      }
+      saveStore();
+      editFoodModal.hidden = true;
+      editingFoodRef = null;
+      renderAll();
+      showToast('已更新食物数值');
+    });
+    document.getElementById('efDeleteBtn').addEventListener('click', () => {
+      if (!editingFoodRef) return;
+      const d = getDay(currentDate);
+      d.foods[editingFoodRef.slot].splice(editingFoodRef.idx, 1);
+      saveStore();
+      editFoodModal.hidden = true;
+      editingFoodRef = null;
+      renderAll();
+      showToast('已删除该条食物记录');
     });
 
     // Photo lightbox
