@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="薄肌打卡" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <title>薄肌打卡台 · 190cm / 40岁 专属训练与饮食助手</title>
+  <link rel="stylesheet" href="styles.css?v=3" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">筋</div>
+        <div>
+          <div class="brand-title">薄肌打卡台</div>
+          <div class="brand-sub">190cm · 40岁 · 目标 77.5kg / 体脂 12–13%</div>
+        </div>
+      </div>
+
+      <div class="date-controls">
+        <button class="icon-btn" id="prevDayBtn" title="前一天" aria-label="前一天">‹</button>
+        <input type="date" id="datePicker" class="date-input" aria-label="选择日期" />
+        <button class="icon-btn" id="nextDayBtn" title="后一天" aria-label="后一天">›</button>
+        <button class="ghost-btn" id="todayBtn">今天</button>
+      </div>
+
+      <div class="topbar-meta">
+        <div class="streak-pill" id="streakPill">🔥 连续打卡 0 天</div>
+        <button class="icon-btn" id="settingsBtn" title="目标与备份" aria-label="目标与备份">⚙</button>
+      </div>
+    </header>
+
+    <!-- Desktop / Tablet Tab Bar -->
+    <nav class="nav-tabs" aria-label="主导航">
+      <button class="nav-tab active" data-tab="today">今日总览</button>
+      <button class="nav-tab" data-tab="workout">训练打卡</button>
+      <button class="nav-tab" data-tab="diet">饮食打卡</button>
+      <button class="nav-tab" data-tab="swaps">替代方案</button>
+      <button class="nav-tab" data-tab="progress">进度趋势</button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- TAB 1: TODAY OVERVIEW -->
+      <section id="tab-today" class="tab-panel active">
+        <div class="hero-strip">
+          <div>
+            <div class="day-badge-row">
+              <span class="badge accent" id="todayScheduleBadge">力量 A</span>
+              <span class="badge subtle" id="todayDayLabel">星期三</span>
+              <button class="link-btn" id="switchScheduleBtn">临时切换今日计划</button>
+            </div>
+            <h1 class="hero-title" id="heroGreeting">今天的薄肌节奏</h1>
+            <p class="hero-desc" id="heroSubtitle">2 顿正餐 + 1 杯蛋白奶昔 · 拒绝饿瘦，优先把蛋白吃够</p>
+          </div>
+          <div class="checkin-action">
+            <div class="completion-ring-wrap">
+              <svg class="completion-ring" viewBox="0 0 100 100">
+                <circle class="ring-bg" cx="50" cy="50" r="42" />
+                <circle class="ring-fg" id="overallRing" cx="50" cy="50" r="42" />
+              </svg>
+              <div class="ring-label">
+                <strong id="overallPct">0%</strong>
+                <span>完成度</span>
+              </div>
+            </div>
+            <button class="primary-btn" id="dailyCheckinBtn">完成今日打卡</button>
+          </div>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="kpi-grid">
+          <div class="card kpi-card">
+            <div class="kpi-head">
+              <span>蛋白质</span>
+              <span class="kpi-status" id="kpiProteinStatus">缺口</span>
+            </div>
+            <div class="kpi-val"><span id="kpiProteinVal">0</span><small>/ <span id="kpiProteinTarget">150</span> g</small></div>
+            <div class="progress-bar"><div class="progress-fill green" id="kpiProteinBar"></div></div>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-head">
+              <span>总热量</span>
+              <span class="kpi-status" id="kpiCalStatus">偏低</span>
+            </div>
+            <div class="kpi-val"><span id="kpiCalVal">0</span><small>/ <span id="kpiCalTarget">2050</span> kcal</small></div>
+            <div class="progress-bar"><div class="progress-fill amber" id="kpiCalBar"></div></div>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-head">
+              <span>饮水</span>
+              <button class="mini-add-btn" id="quickWaterBtn">+250ml</button>
+            </div>
+            <div class="kpi-val"><span id="kpiWaterVal">0</span><small>/ <span id="kpiWaterTarget">2500</span> ml</small></div>
+            <div class="progress-bar"><div class="progress-fill sky" id="kpiWaterBar"></div></div>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-head">
+              <span>今日训练</span>
+              <span class="kpi-status" id="kpiWorkoutStatus">待开始</span>
+            </div>
+            <div class="kpi-val"><span id="kpiWorkoutVal">0</span><small>/ <span id="kpiWorkoutTarget">17</span> 组</small></div>
+            <div class="progress-bar"><div class="progress-fill emerald" id="kpiWorkoutBar"></div></div>
+          </div>
+        </div>
+
+        <!-- Gap Analyzer ("我还欠缺什么？") -->
+        <div class="card gap-card">
+          <div class="card-header">
+            <div>
+              <h2>智能缺口诊断：我现在还欠缺什么？</h2>
+              <p class="card-sub">根据你今日录入的饮食、训练、步数和睡眠实时计算</p>
+            </div>
+            <button class="ghost-btn" data-jump="swaps">吃不了标准餐？看替代方案 →</button>
+          </div>
+          <div id="gapList" class="gap-list"></div>
+        </div>
+
+        <!-- Quick Daily Metrics + Week Strip -->
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h2>今日身体与恢复记录</h2>
+              <span class="card-sub">建议晨起空腹录入</span>
+            </div>
+            <div class="metrics-form">
+              <label class="field">
+                <span>晨起体重 (kg)</span>
+                <input type="number" step="0.1" id="inputWeight" placeholder="如 81.6" />
+              </label>
+              <label class="field">
+                <span>腰围 / 肚脐线 (cm)</span>
+                <input type="number" step="0.5" id="inputWaist" placeholder="如 88.0" />
+              </label>
+              <label class="field">
+                <span>今日步数</span>
+                <input type="number" step="100" id="inputSteps" placeholder="目标 8000-10000" />
+              </label>
+              <label class="field">
+                <span>昨晚睡眠 (小时)</span>
+                <input type="number" step="0.5" id="inputSleep" placeholder="目标 7-8" />
+              </label>
+            </div>
+            <label class="field full">
+              <span>今日备注（体感 / 应酬 / 疲劳度）</span>
+              <input type="text" id="inputNotes" placeholder="例如：今天引体 +10kg 很稳，晚上有应酬提前喝了蛋白粉" />
+            </label>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>最近 7 天打卡概览</h2>
+              <span class="card-sub">绿点代表已完成打卡</span>
+            </div>
+            <div id="weekStrip" class="week-strip"></div>
+            <div class="macro-mini-row">
+              <div>
+                <div class="mini-label">今日碳水</div>
+                <div class="mini-val"><span id="miniCarbVal">0</span> / <span id="miniCarbTarget">205</span> g</div>
+              </div>
+              <div>
+                <div class="mini-label">今日脂肪</div>
+                <div class="mini-val"><span id="miniFatVal">0</span> / <span id="miniFatTarget">68</span> g</div>
+              </div>
+              <div>
+                <div class="mini-label">酒精摄入</div>
+                <div class="mini-val" id="miniAlcVal">0 份</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: WORKOUT -->
+      <section id="tab-workout" class="tab-panel">
+        <div class="card workout-top-card">
+          <div class="card-header wrap">
+            <div>
+              <h2 id="workoutTitle">力量 A（负重拉 / 推 / 肩 / 腿 / 腹）</h2>
+              <p class="card-sub" id="workoutDesc">组间休息 90–120 秒，每组距力竭保留 1 次；下放慢 2–3 秒</p>
+            </div>
+            <div class="workout-type-pills" id="workoutTypePills">
+              <button class="pill-btn" data-type="strengthA">力量 A</button>
+              <button class="pill-btn" data-type="strengthB">力量 B</button>
+              <button class="pill-btn" data-type="cardio">有氧+步数</button>
+              <button class="pill-btn" data-type="rest">休息/拉伸</button>
+            </div>
+          </div>
+
+          <!-- Rest Timer -->
+          <div class="timer-bar">
+            <div class="timer-left">
+              <span class="timer-label">组间休息计时</span>
+              <strong class="timer-display" id="timerDisplay">01:30</strong>
+            </div>
+            <div class="timer-btns">
+              <button class="ghost-btn timer-preset" data-sec="60">60秒</button>
+              <button class="ghost-btn timer-preset" data-sec="90">90秒</button>
+              <button class="ghost-btn timer-preset" data-sec="120">120秒</button>
+              <button class="primary-btn small" id="timerToggleBtn">开始</button>
+              <button class="icon-btn" id="timerResetBtn" title="重置计时">↺</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="exerciseList" class="exercise-list"></div>
+
+        <div class="card tips-card">
+          <h3>40 岁 / 190cm 大高个训练提示</h3>
+          <ul class="bullet-list">
+            <li><strong>热身 5 分钟再上负重</strong>：肩环绕、悬垂沉肩 2×10 秒、徒手深蹲 15 个，保护肩袖与下背。</li>
+            <li><strong>引体向上渐进规则</strong>：只要 +10 kg 四组都能稳做 8–10 次，下次就加到 +12.5 kg。</li>
+            <li><strong>俯卧撑太轻松</strong>：你自重已能做 25 个，直接背负重（+5~10 kg）或换双杠臂屈伸，控制在 8–12 次。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- TAB 3: DIET -->
+      <section id="tab-diet" class="tab-panel">
+        <div class="card">
+          <div class="card-header wrap">
+            <div>
+              <h2>今日饮食结构（2 正餐 + 30 秒蛋白加餐）</h2>
+              <p class="card-sub">不用硬饿！保证蛋白先达标，再把热量稳在目标缺口</p>
+            </div>
+            <div class="diet-summary-pills">
+              <span class="badge green" id="dietSumProtein">蛋白 0g</span>
+              <span class="badge amber" id="dietSumCal">热量 0 kcal</span>
+              <span class="badge subtle" id="dietSumCarb">碳水 0g</span>
+              <span class="badge subtle" id="dietSumFat">脂肪 0g</span>
+            </div>
+          </div>
+
+          <div class="water-row">
+            <span>💧 饮水打卡（目标 <span id="waterTargetText">2500</span> ml）</span>
+            <div class="water-btns">
+              <button class="ghost-btn water-add" data-ml="250">+250ml</button>
+              <button class="ghost-btn water-add" data-ml="500">+500ml</button>
+              <button class="ghost-btn water-add" data-ml="-250">-250ml</button>
+            </div>
+            <strong id="waterCurrentText">0 ml</strong>
+          </div>
+        </div>
+
+        <!-- AI Smart Food Photo & Brand Lookup -->
+        <div class="card smart-food-card">
+          <div class="card-header wrap">
+            <div>
+              <h2>智能录入：拍照识图 / 品牌名称自动查热量</h2>
+              <p class="card-sub">输入品牌名（如 Nutri-Brex、如实、瑞幸、全家、麦当劳）秒查热量克重；填入 Gemini API Key 后支持任意拍照 AI 识图</p>
+            </div>
+            <div class="ai-status-row">
+              <span class="badge subtle" id="aiStatusBadge">本地品牌库模式</span>
+              <button class="link-btn" id="openAiKeyBtn">配置 AI Key</button>
+            </div>
+          </div>
+
+          <div class="smart-food-controls">
+            <label class="photo-upload-box" id="photoUploadBox">
+              <input type="file" id="foodPhotoInput" accept="image/*" capture="environment" hidden />
+              <img id="foodPhotoPreview" alt="待识别食物照片" hidden />
+              <div class="photo-placeholder" id="photoPlaceholder">
+                <span class="photo-icon">📷</span>
+                <strong>拍照 / 上传食物或营养表</strong>
+                <small>点击选择或手机直接拍</small>
+              </div>
+              <button type="button" class="photo-clear-btn" id="photoClearBtn" title="移除照片" hidden>✕</button>
+            </label>
+
+            <div class="smart-right">
+              <div class="smart-input-row">
+                <select id="smartSlot" class="select-input" aria-label="记录到哪一餐">
+                  <option value="meal1">第一餐（早餐）</option>
+                  <option value="snack">下午加餐</option>
+                  <option value="meal2">第二餐（晚餐）</option>
+                  <option value="extra">应酬 / 额外</option>
+                </select>
+                <input type="text" id="brandSearchInput" class="smart-text-input" placeholder="输入品牌或食物，如：如实 135g、瑞幸拿铁、山姆烤鸡腿、咖喱饭..." />
+              </div>
+
+              <div class="smart-action-row">
+                <button type="button" class="primary-btn" id="aiAnalyzeBtn">✨ AI 识别热量与克重</button>
+                <button type="button" class="ghost-btn" id="savePhotoManualBtn" hidden>仅保存照片并手动填</button>
+                <span class="smart-hint" id="smartHintText">输入关键词可自动匹配下方内置品牌库</span>
+              </div>
+
+              <!-- Live Brand Match Results -->
+              <div id="brandMatchList" class="brand-match-list" hidden></div>
+
+              <!-- AI / Matched Preview Result -->
+              <div id="smartResultCard" class="smart-result-card" hidden>
+                <div class="sr-head">
+                  <strong id="srTitle">识别结果（可微调）</strong>
+                  <span class="badge sky" id="srWeightBadge">约 -- g</span>
+                </div>
+                <div class="sr-note" id="srNote"></div>
+                <div class="sr-fields">
+                  <label class="field"><span>名称</span><input type="text" id="srName" /></label>
+                  <label class="field"><span>克重/份量</span><input type="text" id="srWeight" /></label>
+                  <label class="field"><span>热量 kcal</span><input type="number" id="srCal" /></label>
+                  <label class="field"><span>蛋白 g</span><input type="number" step="0.5" id="srProtein" /></label>
+                  <label class="field"><span>碳水 g</span><input type="number" step="0.5" id="srCarb" /></label>
+                  <label class="field"><span>脂肪 g</span><input type="number" step="0.5" id="srFat" /></label>
+                </div>
+                <div class="sr-actions">
+                  <button type="button" class="primary-btn small" id="srAddBtn">一键记入这一餐</button>
+                  <button type="button" class="ghost-btn" id="srCancelBtn">取消</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Meal Slots -->
+        <div id="mealSlots" class="meal-slots"></div>
+
+        <!-- Quick Food Library -->
+        <div class="card">
+          <div class="card-header wrap">
+            <div>
+              <h2>常用食物一键添加</h2>
+              <p class="card-sub">已内置 Nutri-Brex、希腊酸奶、咖喱饭、应酬酒水等常用项</p>
+            </div>
+            <select id="quickMealSlot" class="select-input" aria-label="添加到哪一餐">
+              <option value="meal1">添加到：第一餐（早餐）</option>
+              <option value="snack">添加到：下午加餐（30秒补给）</option>
+              <option value="meal2">添加到：第二餐（晚餐）</option>
+              <option value="extra">添加到：应酬 / 额外</option>
+            </select>
+          </div>
+          <div id="quickFoodGrid" class="quick-food-grid"></div>
+        </div>
+
+        <!-- Custom Food Entry -->
+        <div class="card">
+          <div class="card-header">
+            <h2>自定义录入食物</h2>
+            <span class="card-sub">不知道精确克重时填估算值即可</span>
+          </div>
+          <form id="customFoodForm" class="custom-food-form">
+            <select id="cfSlot" class="select-input">
+              <option value="meal1">第一餐</option>
+              <option value="snack">下午加餐</option>
+              <option value="meal2">第二餐</option>
+              <option value="extra">应酬/额外</option>
+            </select>
+            <input type="text" id="cfName" placeholder="食物名称，如：清蒸鲈鱼 180g" required />
+            <input type="number" id="cfCal" placeholder="热量 kcal" min="0" required />
+            <input type="number" id="cfProtein" placeholder="蛋白 g" min="0" step="0.5" required />
+            <input type="number" id="cfCarb" placeholder="碳水 g" min="0" step="0.5" value="0" />
+            <input type="number" id="cfFat" placeholder="脂肪 g" min="0" step="0.5" value="0" />
+            <button type="submit" class="primary-btn">添加</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 4: SWAPS / SCENARIO ENGINE -->
+      <section id="tab-swaps" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>今天不能按要求饮食？点选场景看替代方案</h2>
+              <p class="card-sub">无需内疚、无需惩罚性绝食，直接选最接近你今天情况的场景</p>
+            </div>
+          </div>
+          <div id="scenarioButtons" class="scenario-grid"></div>
+        </div>
+
+        <div id="scenarioDetail" class="card scenario-detail"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>食材等量替换速查（怎么换都稳）</h2>
+            <span class="card-sub">每份大约等价，方便临时变通</span>
+          </div>
+          <div class="swap-table-wrap">
+            <table class="swap-table">
+              <thead>
+                <tr>
+                  <th>原本要求</th>
+                  <th>没有/不想吃时，换成</th>
+                  <th>营养提醒</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>乳清蛋白粉 1 勺（~24g 蛋白）</td>
+                  <td>即食鸡胸 100g / 蛋清 6 个 / 金枪鱼罐头(水浸) 1罐 / 无糖希腊酸奶 250g</td>
+                  <td>尽量选纯瘦、低脂款</td>
+                </tr>
+                <tr>
+                  <td>Nutri-Brex 3 块（~160 kcal）</td>
+                  <td>燕麦 45g / 全麦面包 2 片 / 红薯 150g / 玉米 1 根</td>
+                  <td>优先选无糖高纤慢碳</td>
+                </tr>
+                <tr>
+                  <td>鸡胸肉 200g 熟重</td>
+                  <td>瘦牛肉 180g / 去皮鸡腿 220g / 虾仁 280g / 鲈鱼或鳕鱼 250g</td>
+                  <td>海鲜虾鱼脂肪更低</td>
+                </tr>
+                <tr>
+                  <td>米饭 1 碗（~150g 熟重）</td>
+                  <td>土豆 220g / 山药 250g / 杂粮饭 1 碗 / 荞麦面 60g 干重</td>
+                  <td>咖喱饭里土豆算主食</td>
+                </tr>
+                <tr>
+                  <td>普通含糖酸奶 150g</td>
+                  <td>无糖希腊酸奶 150g / 无糖脱脂奶 250ml + 1 蛋</td>
+                  <td>每天可少掉 12g 隐形糖</td>
+                </tr>
+                <tr>
+                  <td>应酬喝酒（啤酒 3–4 瓶）</td>
+                  <td>纯威士忌加冰/苏打水 2 杯，或干红/干白 2 杯</td>
+                  <td>糖分低得多，少囤肚腩</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: PROGRESS -->
+      <section id="tab-progress" class="tab-panel">
+        <div class="kpi-grid progress-kpis">
+          <div class="card kpi-card">
+            <div class="kpi-head"><span>最新体重</span><span class="kpi-status">目标 77.5kg</span></div>
+            <div class="kpi-val"><span id="progWeightNow">82.0</span><small>kg</small></div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-head"><span>最新腰围</span><span class="kpi-status">核心指标</span></div>
+            <div class="kpi-val"><span id="progWaistNow">—</span><small>cm</small></div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-head"><span>引体最佳单组</span><span class="kpi-status">保肌风向标</span></div>
+            <div class="kpi-val"><span id="progPullupBest">+5kg × 12</span></div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-head"><span>累计打卡天数</span><span class="kpi-status">近 30 天</span></div>
+            <div class="kpi-val"><span id="progTotalCheckins">0</span><small>天</small></div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h2>体重趋势（最近 14 条记录）</h2>
+              <span class="card-sub">虚线为目标 77.5 kg</span>
+            </div>
+            <div id="weightChart" class="chart-box"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>近 7 天蛋白质达标情况</h2>
+              <span class="card-sub">虚线为目标线</span>
+            </div>
+            <div id="proteinChart" class="chart-box"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>历史打卡记录</h2>
+            <span class="card-sub">点击某一天可跳回去查看/补录</span>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Nav -->
+    <nav class="mobile-nav" aria-label="移动端导航">
+      <button class="m-tab active" data-tab="today"><span>◉</span><small>今日</small></button>
+      <button class="m-tab" data-tab="workout"><span>⚡</span><small>训练</small></button>
+      <button class="m-tab" data-tab="diet"><span>◈</span><small>饮食</small></button>
+      <button class="m-tab" data-tab="swaps"><span>⇄</span><small>替代</small></button>
+      <button class="m-tab" data-tab="progress"><span>↗</span><small>趋势</small></button>
+    </nav>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h3>个人目标与数据备份</h3>
+        <button class="icon-btn" id="closeSettingsBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="metrics-form">
+          <label class="field">
+            <span>训练日热量目标 (kcal)</span>
+            <input type="number" id="setCalTrain" />
+          </label>
+          <label class="field">
+            <span>休息日热量目标 (kcal)</span>
+            <input type="number" id="setCalRest" />
+          </label>
+          <label class="field">
+            <span>每日蛋白目标 (g)</span>
+            <input type="number" id="setProtein" />
+          </label>
+          <label class="field">
+            <span>饮水目标 (ml)</span>
+            <input type="number" id="setWater" />
+          </label>
+          <label class="field">
+            <span>步数目标</span>
+            <input type="number" id="setSteps" />
+          </label>
+          <label class="field">
+            <span>目标体重 (kg)</span>
+            <input type="number" step="0.5" id="setGoalWeight" />
+          </label>
+        </div>
+        <button class="primary-btn full-width" id="saveSettingsBtn">保存目标设置</button>
+
+        <hr class="divider" />
+        <div class="ai-settings-block">
+          <div class="ai-settings-title">✨ AI 拍照识图 / 任意品牌查询（可选）</div>
+          <p class="card-sub">填入你自己的 Gemini API Key 后，即可直接拍照识别食物/营养表或输入任意品牌名自动估算热量与克重。Key <strong>仅保存在你本机浏览器</strong>，不会上传到任何第三方服务器。</p>
+          <label class="field full" style="margin-top:8px;">
+            <span>Gemini API Key</span>
+            <input type="password" id="setGeminiKey" placeholder="AIza...（留空则仅使用本地品牌库）" autocomplete="off" />
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="setSaveThumbs" checked />
+            <span>录入带图食物时保存压缩缩略图到本地记录（方便回看）</span>
+          </label>
+        </div>
+
+        <hr class="divider" />
+        <p class="card-sub">所有记录自动保存在当前浏览器的本地存储中。建议定期导出一份 JSON 备份：</p>
+        <div class="backup-row">
+          <button class="ghost-btn" id="exportDataBtn">导出备份 JSON</button>
+          <label class="ghost-btn file-label">
+            导入备份 JSON
+            <input type="file" id="importDataInput" accept=".json" hidden />
+          </label>
+          <button class="ghost-btn danger-btn" id="resetDemoBtn">重置全部数据</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Lightbox Modal -->
+  <div class="modal-backdrop" id="photoModal" hidden>
+    <div class="modal photo-modal">
+      <div class="modal-head">
+        <h3 id="photoModalTitle">食物照片</h3>
+        <button class="icon-btn" id="closePhotoModalBtn">✕</button>
+      </div>
+      <img id="photoModalImg" alt="食物照片放大预览" class="photo-modal-img" />
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js?v=2"></script>
+</body>
+</html>

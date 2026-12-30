@@ -1,0 +1,1660 @@
+(() => {
+  const STORAGE_KEY = 'thinMuscleTracker_v1';
+
+  const DEFAULT_SETTINGS = {
+    calTrain: 2050,
+    calRest: 1850,
+    protein: 150,
+    carbTrain: 215,
+    carbRest: 165,
+    fat: 68,
+    water: 2500,
+    steps: 8500,
+    sleep: 7,
+    goalWeight: 77.5,
+    geminiKey: '',
+    saveThumbs: true
+  };
+
+  // Day-of-week schedule: 0=Sun, 1=Mon, ... 6=Sat
+  const DEFAULT_WEEK_PLAN = {
+    1: 'strengthA', // Mon
+    2: 'cardio',    // Tue
+    3: 'strengthB', // Wed
+    4: 'rest',      // Thu
+    5: 'strengthA', // Fri
+    6: 'cardio',    // Sat
+    0: 'rest'       // Sun
+  };
+
+  const WORKOUTS = {
+    strengthA: {
+      label: '力量 A',
+      title: '力量 A（负重拉 / 推 / 肩 / 腿 / 腹）',
+      desc: '组间休息 90–120 秒，每组距力竭保留 1 次；下放慢 2–3 秒，动作全程不耸肩不塌腰',
+      exercises: [
+        {
+          id: 'pullup_wide',
+          name: '负重正握引体向上',
+          target: '4 组 × 6–10 次',
+          defaultWeight: '+7.5',
+          defaultReps: '8',
+          sets: 4,
+          cue: '背阔肌主导，底部控制慢放，稳做 10 次可加 2.5kg'
+        },
+        {
+          id: 'pushup_decline',
+          name: '负重垫脚俯卧撑（上胸）',
+          target: '4 组 × 8–12 次',
+          defaultWeight: '+5',
+          defaultReps: '10',
+          sets: 4,
+          cue: '脚搭凳子/沙发，背双肩包负重，慢下 2 秒'
+        },
+        {
+          id: 'pike_pushup',
+          name: '派克俯卧撑（三角肌）',
+          target: '3 组 × 8–12 次',
+          defaultWeight: '自重',
+          defaultReps: '10',
+          sets: 3,
+          cue: '屁股抬高呈倒 V，把肩膀撑宽是薄肌关键'
+        },
+        {
+          id: 'bulgarian',
+          name: '负重保加利亚分腿蹲（每侧）',
+          target: '3 组 × 每侧 8–12 次',
+          defaultWeight: '+5',
+          defaultReps: '10',
+          sets: 3,
+          cue: '190cm 单腿刺激远超自重深蹲，躯干微前倾'
+        },
+        {
+          id: 'hanging_leg_raise',
+          name: '悬垂直腿 / 屈膝举腿',
+          target: '3 组 × 10–15 次',
+          defaultWeight: '自重',
+          defaultReps: '12',
+          sets: 3,
+          cue: '卷骨盆向上而不是光甩腿，下落控制不晃'
+        }
+      ]
+    },
+    strengthB: {
+      label: '力量 B',
+      title: '力量 B（变式饱满度 / 臀腿后侧 / 核心）',
+      desc: '换握距和角度全面刺激，巩固倒三角与腹肌厚度，组间休息 90–120 秒',
+      exercises: [
+        {
+          id: 'pullup_chin',
+          name: '负重反握 / 对握引体向上',
+          target: '4 组 × 6–10 次',
+          defaultWeight: '+10',
+          defaultReps: '8',
+          sets: 4,
+          cue: '可比正握多挂一点重量，同时强化手臂二头'
+        },
+        {
+          id: 'pushup_wide_dip',
+          name: '负重宽距俯卧撑 / 双杠臂屈伸',
+          target: '4 组 × 8–12 次',
+          defaultWeight: '+5',
+          defaultReps: '10',
+          sets: 4,
+          cue: '胸大肌充分拉伸，避免肩前侧耸起'
+        },
+        {
+          id: 'tempo_squat',
+          name: '慢速深蹲（下放 3 秒底停 1 秒）',
+          target: '3 组 × 12–15 次',
+          defaultWeight: '+5',
+          defaultReps: '12',
+          sets: 3,
+          cue: '不抢次数，全程张力不断'
+        },
+        {
+          id: 'single_glute_bridge',
+          name: '单腿臀桥（每侧）',
+          target: '3 组 × 每侧 10–12 次',
+          defaultWeight: '自重',
+          defaultReps: '12',
+          sets: 3,
+          cue: '强化臀大肌与腘绳肌，缓解久坐腰痛'
+        },
+        {
+          id: 'plank_core',
+          name: 'RKC 强力平板支撑 / 健腹轮',
+          target: '3 组 × 45–60 秒',
+          defaultWeight: '自重',
+          defaultReps: '50秒',
+          sets: 3,
+          cue: '主动夹臀、手肘向脚尖方向暗发力'
+        }
+      ]
+    },
+    cardio: {
+      label: '有氧+步数',
+      title: '低强度燃脂日（轻松恢复，不掉肌肉）',
+      desc: '心率维持 120–135（能边动边说话），搭配日常步行 8,000–10,000 步',
+      exercises: [
+        {
+          id: 'liss_cardio',
+          name: '坡度快走 / 轻松慢跑 / 骑行',
+          target: '1 组 × 25–30 分钟',
+          defaultWeight: '轻松',
+          defaultReps: '30分',
+          sets: 1,
+          cue: '别冲刺跑到力竭，今天的目标是拉高消耗同时促进恢复'
+        },
+        {
+          id: 'mobility',
+          name: '胸椎、肩袖与髋屈肌拉伸',
+          target: '1 组 × 10 分钟',
+          defaultWeight: '放松',
+          defaultReps: '10分',
+          sets: 1,
+          cue: '大高个必备，让下次负重引体幅度更完整'
+        }
+      ]
+    },
+    rest: {
+      label: '休息/拉伸',
+      title: '主动恢复日（把肌肉长出来）',
+      desc: '40 岁薄肌同样靠休息和睡眠完成超量恢复；晚餐主食略减，蛋白依然要够',
+      exercises: [
+        {
+          id: 'easy_walk',
+          name: '日常轻松散步',
+          target: '目标 8,000 步',
+          defaultWeight: '日常',
+          defaultReps: '8000',
+          sets: 1,
+          cue: '饭后走 15–20 分钟最控糖'
+        },
+        {
+          id: 'sleep_recovery',
+          name: '早睡恢复（7–8 小时）',
+          target: '今晚目标 ≥ 7 小时',
+          defaultWeight: '恢复',
+          defaultReps: '7.5h',
+          sets: 1,
+          cue: '睡不够皮质醇升高，腰腹最难收'
+        }
+      ]
+    }
+  };
+
+  const MEAL_SLOTS = [
+    { id: 'meal1', title: '第一餐（早餐）', target: '目标：45–50 g 蛋白 · ~550 kcal' },
+    { id: 'snack', title: '下午加餐（30 秒补给）', target: '目标：30–35 g 蛋白 · ~250–300 kcal' },
+    { id: 'meal2', title: '第二餐（晚餐）', target: '目标：60–70 g 蛋白 · ~900–1000 kcal' },
+    { id: 'extra', title: '应酬 / 额外补充', target: '酒水、聚餐或额外加餐记这里' }
+  ];
+
+  const QUICK_FOODS = [
+    { name: 'Nutri-Brex 3块 (45g)', cal: 160, protein: 5.5, carb: 30, fat: 0.6 },
+    { name: 'Nutri-Brex 2块 (30g)', cal: 107, protein: 3.7, carb: 20, fat: 0.4 },
+    { name: '无糖希腊酸奶 200g', cal: 140, protein: 18, carb: 8, fat: 4 },
+    { name: '普通风味酸奶 150g', cal: 135, protein: 4.5, carb: 19, fat: 4 },
+    { name: '水煮全蛋 1个', cal: 72, protein: 6.3, carb: 0.5, fat: 4.8 },
+    { name: '水煮蛋白 2个', cal: 34, protein: 7.2, carb: 0.5, fat: 0.1 },
+    { name: '乳清蛋白粉 1勺', cal: 120, protein: 24, carb: 2, fat: 1.5 },
+    { name: '鸡胸肉 200g(熟)', cal: 330, protein: 62, carb: 0, fat: 7 },
+    { name: '瘦牛肉 200g(熟)', cal: 360, protein: 54, carb: 0, fat: 15 },
+    { name: '去皮鸡腿 200g(熟)', cal: 370, protein: 52, carb: 0, fat: 16 },
+    { name: '虾仁/鱼肉 250g(熟)', cal: 270, protein: 55, carb: 1, fat: 4 },
+    { name: '米饭 1碗(150g熟)', cal: 175, protein: 4, carb: 39, fat: 0.5 },
+    { name: '杂粮饭/红薯 150g', cal: 150, protein: 4, carb: 33, fat: 0.8 },
+    { name: '炒蔬菜一大盘(少油)', cal: 110, protein: 4, carb: 10, fat: 6 },
+    { name: '咖喱饭(标准一盘)', cal: 780, protein: 24, carb: 105, fat: 28 },
+    { name: '咖喱饭(控油多肉版)', cal: 650, protein: 48, carb: 68, fat: 18 },
+    { name: '水果1个(苹果/橙子)', cal: 85, protein: 0.5, carb: 22, fat: 0.3 },
+    { name: '坚果一小把 15g', cal: 95, protein: 3, carb: 3, fat: 8.5 },
+    { name: '啤酒 500ml (1听/瓶)', cal: 215, protein: 2, carb: 18, fat: 0, alcohol: 1 },
+    { name: '干红/威士忌 1杯', cal: 120, protein: 0, carb: 3, fat: 0, alcohol: 1 }
+  ];
+
+  // Built-in branded food lookup library (works offline without any API key)
+  const BRAND_FOODS = [
+    { brand: 'Sanitarium', name: 'Nutri-Brex 无添加糖全麦脆片', weight: '2块 (30g)', cal: 107, protein: 3.7, carb: 20.1, fat: 0.4, kw: 'nutri brex weet bix 麦片 全麦' },
+    { brand: 'Sanitarium', name: 'Nutri-Brex 无添加糖全麦脆片', weight: '3块 (45g)', cal: 160, protein: 5.5, carb: 30.2, fat: 0.6, kw: 'nutri brex weet bix 麦片 全麦' },
+    { brand: 'Sanitarium', name: 'Nutri-Brex 无添加糖全麦脆片', weight: '4块 (60g)', cal: 214, protein: 7.4, carb: 40.2, fat: 0.8, kw: 'nutri brex weet bix 麦片 全麦' },
+    { brand: '光明如实', name: '如实纯净发酵乳（不加糖）', weight: '1杯 (135g)', cal: 103, protein: 5.5, carb: 7.6, fat: 5.5, kw: '光明 如实 酸奶 无糖' },
+    { brand: '简爱', name: '简爱 0%蔗糖酸奶', weight: '1杯 (135g)', cal: 95, protein: 5.4, carb: 7.2, fat: 4.8, kw: '简爱 无糖 0蔗糖 酸奶' },
+    { brand: '达能 Oikos', name: 'Oikos 无糖希腊酸奶', weight: '1杯 (150g)', cal: 100, protein: 15, carb: 5, fat: 0, kw: 'oikos 希腊酸奶 高蛋白 无糖' },
+    { brand: '卡士', name: '卡士 007 / 原味鲜酪乳', weight: '1杯 (125g)', cal: 120, protein: 4.4, carb: 15, fat: 4.6, kw: '卡士 酸奶' },
+    { brand: '安慕希', name: '安慕希 原味常温酸奶', weight: '1瓶 (205g)', cal: 190, protein: 6.4, carb: 26, fat: 6.6, kw: '安慕希 伊利 酸奶' },
+    { brand: '优诺', name: '优诺 高蛋白无糖希腊酸奶', weight: '1杯 (150g)', cal: 112, protein: 12, carb: 6.5, fat: 4.2, kw: '优诺 希腊酸奶' },
+    { brand: '雀巢', name: '雀巢 高钙脱脂牛奶', weight: '1盒 (250ml)', cal: 85, protein: 8.5, carb: 12.2, fat: 0, kw: '雀巢 脱脂 牛奶' },
+    { brand: '三元', name: '三元 极致低脂纯牛奶', weight: '1盒 (250ml)', cal: 110, protein: 8.8, carb: 12, fat: 3.3, kw: '三元 低脂 牛奶' },
+    { brand: '瑞幸 Luckin', name: '标准美式（无糖）', weight: '大杯 (450ml)', cal: 15, protein: 0.5, carb: 2, fat: 0, kw: '瑞幸 luckin 美式 咖啡' },
+    { brand: '瑞幸 Luckin', name: '生椰拿铁（不另加糖）', weight: '大杯 (450ml)', cal: 210, protein: 3, carb: 18, fat: 14, kw: '瑞幸 luckin 生椰拿铁 拿铁' },
+    { brand: '瑞幸 Luckin', name: '拿铁（不另加糖/常规奶）', weight: '大杯 (450ml)', cal: 185, protein: 9.5, carb: 15, fat: 9.5, kw: '瑞幸 luckin 拿铁 咖啡' },
+    { brand: '星巴克', name: '美式咖啡（无糖）', weight: '大杯 (473ml)', cal: 15, protein: 1, carb: 2, fat: 0, kw: '星巴克 starbucks 美式' },
+    { brand: '星巴克', name: '脱脂拿铁（无糖）', weight: '大杯 (473ml)', cal: 130, protein: 13, carb: 18, fat: 0.5, kw: '星巴克 starbucks 拿铁 脱脂' },
+    { brand: 'ON 欧普特蒙', name: '金标乳清蛋白粉', weight: '1勺 (30.4g)', cal: 120, protein: 24, carb: 3, fat: 1.5, kw: 'on 欧普特蒙 金标 蛋白粉 乳清' },
+    { brand: 'Myprotein', name: 'Impact 乳清蛋白粉', weight: '1勺 (30g)', cal: 114, protein: 21, carb: 1.5, fat: 2.1, kw: 'myprotein mp 蛋白粉 乳清' },
+    { brand: '康比特', name: '乳清蛋白粉', weight: '1勺 (30g)', cal: 118, protein: 23, carb: 2.5, fat: 1.8, kw: '康比特 蛋白粉' },
+    { brand: '全家 / 罗森', name: '即食鸡胸肉（原味/黑椒）', weight: '1包 (100g)', cal: 135, protein: 25, carb: 2, fat: 2.5, kw: '全家 罗森 711 便利店 鸡胸肉' },
+    { brand: '全家 / 7-11', name: '茶叶蛋 / 卤蛋', weight: '2个 (100g)', cal: 145, protein: 12.6, carb: 1.5, fat: 9.8, kw: '全家 711 便利店 茶叶蛋 卤蛋' },
+    { brand: '全家 / 7-11', name: '金枪鱼沙拉饭团', weight: '1个 (110g)', cal: 205, protein: 6.8, carb: 34, fat: 4.5, kw: '全家 711 饭团 金枪鱼' },
+    { brand: '山姆 / 好市多', name: '美式烤鸡腿', weight: '1只 (200g去骨约140g)', cal: 290, protein: 32, carb: 2, fat: 17, kw: '山姆 好市多 costco 烤鸡 烤鸡腿' },
+    { brand: '麦当劳', name: '板烧鸡腿堡', weight: '1个 (180g)', cal: 400, protein: 24, carb: 36, fat: 17, kw: '麦当劳 mcd 板烧 汉堡' },
+    { brand: '麦当劳', name: '双层吉士汉堡', weight: '1个 (175g)', cal: 450, protein: 25, carb: 33, fat: 24, kw: '麦当劳 mcd 吉士 汉堡' },
+    { brand: '麦当劳', name: '麦辣鸡腿堡', weight: '1个 (195g)', cal: 510, protein: 22, carb: 46, fat: 26, kw: '麦当劳 mcd 麦辣' },
+    { brand: '肯德基', name: '新奥尔良烤鸡腿堡', weight: '1个 (190g)', cal: 430, protein: 22, carb: 42, fat: 19, kw: '肯德基 kfc 新奥尔良 烤鸡腿' },
+    { brand: '赛百味 Subway', name: '6寸烤鸡肉全麦三明治', weight: '6寸 (240g)', cal: 315, protein: 24, carb: 42, fat: 5.5, kw: '赛百味 subway 烤鸡 三明治' },
+    { brand: '赛百味 Subway', name: '6寸金枪鱼三明治(少酱)', weight: '6寸 (250g)', cal: 380, protein: 21, carb: 41, fat: 14, kw: '赛百味 subway 金枪鱼' },
+    { brand: '好侍 / 咖喱块', name: '家常咖喱饭（标准）', weight: '1盘 (约450g)', cal: 780, protein: 24, carb: 105, fat: 28, kw: '好侍 咖喱 咖喱饭' },
+    { brand: '好侍 / 咖喱块', name: '家常咖喱饭（多肉控油）', weight: '1盘 (约420g)', cal: 650, protein: 48, carb: 68, fat: 18, kw: '好侍 咖喱 咖喱饭' },
+    { brand: '青岛 / 喜力 / 科罗娜', name: '啤酒', weight: '1听/瓶 (500ml)', cal: 215, protein: 2, carb: 18, fat: 0, alcohol: 1, kw: '青岛 喜力 科罗娜 百威 啤酒' },
+    { brand: '干红 / 威士忌', name: '干红葡萄酒或纯威士忌', weight: '1杯 (150ml红/45ml烈)', cal: 120, protein: 0, carb: 3, fat: 0, alcohol: 1, kw: '干红 葡萄酒 威士忌 奔富 麦卡伦 应酬 酒' }
+  ];
+
+  const SCENARIOS = [
+    {
+      id: 'drinking',
+      icon: '🍻',
+      title: '今晚有应酬喝酒',
+      sub: '提前垫蛋白 + 控糖酒 + 不内疚',
+      headline: '应酬喝酒控损方案（不需要拒绝社交）',
+      steps: [
+        {
+          tag: '去之前（最重要）',
+          text: '出门前 <strong>30–60 分钟</strong>先喝 1 勺蛋白粉或吃 2–3 个蛋白/瘦肉（补足 30g 蛋白），护胃又能防止醉意下狂吃油炸和主食。'
+        },
+        {
+          tag: '酒桌上怎么选',
+          text: '菜品优先 <strong>清蒸鱼、白灼虾、凉拌牛肉、毛豆、拍黄瓜</strong>；避开红烧/糖醋/勾芡。酒类优先 <strong>威士忌加冰/苏打水、干红</strong>，少喝啤酒。'
+        },
+        {
+          tag: '第二天恢复',
+          text: '体重涨 1–2kg 多半是<strong>储水</strong>！不要绝食惩罚自己，多喝 500ml 水 + 照常 2 餐高蛋白 + 散步 1 万步，2 天内回落。'
+        }
+      ],
+      quickAction: { label: '快捷记入：干红/威士忌 1 杯', food: { name: '干红/威士忌 1杯', cal: 120, protein: 0, carb: 3, fat: 0, alcohol: 1 }, slot: 'extra' }
+    },
+    {
+      id: 'curry',
+      icon: '🍛',
+      title: '吃咖喱饭 / 外食快餐',
+      sub: '双重碳水 + 隐形油脂补救',
+      headline: '外食 / 咖喱饭 / 盖浇饭也能稳住体脂',
+      steps: [
+        {
+          tag: '主食做减法',
+          text: '咖喱里已有土豆，米饭就只吃 <strong>平平一碗（约 150g 熟）</strong>；面条/粉类少喝汤、多留几口主食。'
+        },
+        {
+          tag: '蛋白做加法',
+          text: '外食肉通常不够！直接单加 <strong>1 份卤鸡腿(去皮)/牛肉/2个卤蛋</strong>，或睡前补 1 勺蛋白粉，把全天拉回 145–155g。'
+        },
+        {
+          tag: '汤汁不泡饭',
+          text: '只捞肉和菜吃，咖喱块含棕榈油和面粉，少拌汤汁一顿就能省下 <strong>150–250 kcal</strong>。'
+        }
+      ],
+      quickAction: { label: '快捷记入：控油多肉版咖喱饭', food: { name: '咖喱饭(控油多肉版)', cal: 650, protein: 48, carb: 68, fat: 18 }, slot: 'meal2' }
+    },
+    {
+      id: 'busy',
+      icon: '⏱️',
+      title: '忙到没空做饭 / 只有2餐',
+      sub: '便利店 3 分钟高蛋白拼盘',
+      headline: '零开火便利店方案（3 分钟吃够 40g 蛋白）',
+      steps: [
+        {
+          tag: '组合 A（最稳）',
+          text: '<strong>即食鸡胸肉 1 包 + 茶叶蛋 2 个 + 无糖豆浆 1 瓶</strong>，再配 1 根玉米或 2 块 Nutri-Brex（约 40g 蛋白 / 450 kcal）。'
+        },
+        {
+          tag: '组合 B（轻口）',
+          text: '<strong>无糖希腊酸奶 1 杯 + 乳清蛋白粉 1 勺 + 全麦三明治（不加沙拉酱）</strong>，快捷又不撑肚子。'
+        },
+        {
+          tag: '避坑提醒',
+          text: '少买香肠、关东煮油炸丸子和调味酸奶——看似清淡，其实蛋白极低、脂肪和钠爆表。'
+        }
+      ],
+      quickAction: { label: '快捷记入：蛋白粉 1 勺', food: { name: '乳清蛋白粉 1勺', cal: 120, protein: 24, carb: 2, fat: 1.5 }, slot: 'snack' }
+    },
+    {
+      id: 'travel',
+      icon: '✈️',
+      title: '出差 / 酒店无单杠',
+      sub: '徒手维持训练 + 酒店早餐',
+      headline: '出差不掉肌：酒店 20 分钟替代计划',
+      steps: [
+        {
+          tag: '酒店早餐',
+          text: '<strong>3–4 个水煮蛋/煎蛋 + 1 杯无糖牛奶/酸奶 + 1 份蔬菜 + 少量粗粮</strong>，忽略酥皮面包和炒面。'
+        },
+        {
+          tag: '没有单杠练背',
+          text: '用<strong>浴巾门框划船 / 仰卧地板划船</strong> 4×15 + <strong>俯卧 Y-T-W 激活</strong>，搭配俯卧撑和保加利亚分腿蹲。'
+        },
+        {
+          tag: '拉高步数',
+          text: '机场/车站多走少坐，保持每天 8,000 步以上，回来体脂几乎不会反弹。'
+        }
+      ],
+      quickAction: { label: '快捷记入：水煮全蛋 2 个', food: { name: '水煮全蛋 2个', cal: 144, protein: 12.6, carb: 1, fat: 9.6 }, slot: 'meal1' }
+    },
+    {
+      id: 'overate',
+      icon: '🍰',
+      title: '不小心吃撑 / 聚餐高油',
+      sub: '别断食，顺势做“轻回收”',
+      headline: '吃超了怎么办？稳住心态比饿一天更有效',
+      steps: [
+        {
+          tag: '禁止惩罚性绝食',
+          text: '第二天饿一天只会让你暴食风险飙升、同时掉肌肉。<strong>一顿吃多不会立刻长脂肪</strong>，长胖靠的是连续超标。'
+        },
+        {
+          tag: '下一餐怎么调',
+          text: '把下一餐主食减半，保留<strong>纯瘦肉 150–200g + 一大盘水煮/清炒绿叶菜</strong>，轻松把全天/隔天均值拉回来。'
+        },
+        {
+          tag: '加一点活动量',
+          text: '当晚或次日多走 <strong>3,000 步（约 25 分钟）</strong>，刚好把多出来的糖原消耗在肌肉里。'
+        }
+      ],
+      quickAction: { label: '快捷记入：炒蔬菜一大盘(少油)', food: { name: '炒蔬菜一大盘(少油)', cal: 110, protein: 4, carb: 10, fat: 6 }, slot: 'meal2' }
+    },
+    {
+      id: 'nowhey',
+      icon: '🥛',
+      title: '没有蛋白粉怎么替',
+      sub: '天然食物凑够 30–35g 蛋白',
+      headline: '家里没蛋白粉时的天然等量替代',
+      steps: [
+        {
+          tag: '第一餐替代',
+          text: '酸奶 + Nutri-Brex 旁边直接加 <strong>2 个全蛋 + 3 个蛋白</strong>（共约 23g 蛋白），再把酸奶换成无糖希腊款，轻松破 40g。'
+        },
+        {
+          tag: '下午加餐替代',
+          text: '<strong>100g 即食鸡胸肉</strong> 或 <strong>1 罐水浸金枪鱼</strong> 或 <strong>1 盒卤牛肉（约 100g）</strong>，直接顶 1 勺多蛋白粉。'
+        },
+        {
+          tag: '便宜又省心',
+          text: '冰冻虾仁、鸡蛋、瘦牛肉片提前分装好，晚上下锅 5 分钟就能补齐。'
+        }
+      ],
+      quickAction: { label: '快捷记入：鸡胸肉 200g(熟)', food: { name: '鸡胸肉 200g(熟)', cal: 330, protein: 62, carb: 0, fat: 7 }, slot: 'meal2' }
+    }
+  ];
+
+  // State
+  let store = loadStore();
+  let currentDate = todayStr();
+  let activeScenario = 'drinking';
+  let timerSec = 90;
+  let timerRemaining = 90;
+  let timerInterval = null;
+  let pendingPhoto = null; // { aiBase64, mimeType, thumbUrl }
+  let pendingResult = null;
+
+  function todayStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function shiftDate(dateStr, delta) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dt = new Date(y, m - 1, d + delta);
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  }
+
+  function weekdayName(dateStr) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const names = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+    return names[new Date(y, m - 1, d).getDay()];
+  }
+
+  function defaultTypeForDate(dateStr) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    return DEFAULT_WEEK_PLAN[new Date(y, m - 1, d).getDay()] || 'rest';
+  }
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+          days: parsed.days || {}
+        };
+      }
+    } catch (e) {
+      console.warn('loadStore failed', e);
+    }
+    return {
+      settings: { ...DEFAULT_SETTINGS },
+      days: {}
+    };
+  }
+
+  function saveStore() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  }
+
+  function getDay(dateStr) {
+    if (!store.days[dateStr]) {
+      store.days[dateStr] = {
+        workoutType: defaultTypeForDate(dateStr),
+        checkedIn: false,
+        water: 0,
+        steps: '',
+        sleep: '',
+        weight: '',
+        waist: '',
+        notes: '',
+        sets: {}, // exerciseId: [{done, weight, reps}]
+        foods: { meal1: [], snack: [], meal2: [], extra: [] }
+      };
+    }
+    const day = store.days[dateStr];
+    if (!day.foods) day.foods = { meal1: [], snack: [], meal2: [], extra: [] };
+    if (!day.sets) day.sets = {};
+    if (!day.workoutType) day.workoutType = defaultTypeForDate(dateStr);
+    return day;
+  }
+
+  function ensureExerciseSets(day, ex) {
+    if (!day.sets[ex.id] || day.sets[ex.id].length !== ex.sets) {
+      const prev = day.sets[ex.id] || [];
+      day.sets[ex.id] = Array.from({ length: ex.sets }, (_, i) => ({
+        done: prev[i]?.done || false,
+        weight: prev[i]?.weight ?? ex.defaultWeight,
+        reps: prev[i]?.reps ?? ex.defaultReps
+      }));
+    }
+    return day.sets[ex.id];
+  }
+
+  function getTargets(day) {
+    const isStrength = day.workoutType === 'strengthA' || day.workoutType === 'strengthB';
+    return {
+      cal: isStrength ? Number(store.settings.calTrain) : Number(store.settings.calRest),
+      protein: Number(store.settings.protein),
+      carb: isStrength ? Number(store.settings.carbTrain) : Number(store.settings.carbRest),
+      fat: Number(store.settings.fat),
+      water: Number(store.settings.water),
+      steps: Number(store.settings.steps),
+      sleep: Number(store.settings.sleep)
+    };
+  }
+
+  function calcNutrition(day) {
+    let cal = 0, protein = 0, carb = 0, fat = 0, alcohol = 0;
+    Object.values(day.foods).forEach(list => {
+      list.forEach(item => {
+        cal += Number(item.cal) || 0;
+        protein += Number(item.protein) || 0;
+        carb += Number(item.carb) || 0;
+        fat += Number(item.fat) || 0;
+        alcohol += Number(item.alcohol) || 0;
+      });
+    });
+    return {
+      cal: Math.round(cal),
+      protein: Math.round(protein * 10) / 10,
+      carb: Math.round(carb * 10) / 10,
+      fat: Math.round(fat * 10) / 10,
+      alcohol
+    };
+  }
+
+  function calcWorkoutStats(day) {
+    const w = WORKOUTS[day.workoutType] || WORKOUTS.rest;
+    let totalSets = 0;
+    let doneSets = 0;
+    const missingExercises = [];
+    w.exercises.forEach(ex => {
+      const sets = ensureExerciseSets(day, ex);
+      totalSets += sets.length;
+      const d = sets.filter(s => s.done).length;
+      doneSets += d;
+      if (d < sets.length) missingExercises.push(`${ex.name} (还差 ${sets.length - d} 组)`);
+    });
+    return { totalSets, doneSets, missingExercises, workout: w };
+  }
+
+  function calcCompletion(day) {
+    const t = getTargets(day);
+    const n = calcNutrition(day);
+    const ws = calcWorkoutStats(day);
+    const pRatio = Math.min(1, n.protein / Math.max(1, t.protein));
+    const cRatio = n.cal === 0 ? 0 : Math.min(1, n.cal / Math.max(1, t.cal));
+    const wRatio = Math.min(1, (day.water || 0) / Math.max(1, t.water));
+    const trRatio = ws.totalSets ? ws.doneSets / ws.totalSets : 1;
+    const sRatio = Math.min(1, (Number(day.steps) || 0) / Math.max(1, t.steps));
+    // Weight protein & training higher for "薄肌"
+    return Math.round((pRatio * 0.35 + trRatio * 0.30 + cRatio * 0.15 + wRatio * 0.10 + sRatio * 0.10) * 100);
+  }
+
+  function calcStreak() {
+    let streak = 0;
+    let cursor = todayStr();
+    // Allow streak to keep counting if today isn't checked in yet but yesterday was
+    if (!store.days[cursor]?.checkedIn) {
+      cursor = shiftDate(cursor, -1);
+    }
+    while (store.days[cursor]?.checkedIn) {
+      streak++;
+      cursor = shiftDate(cursor, -1);
+    }
+    return streak;
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  // Rendering
+  function renderAll() {
+    document.getElementById('datePicker').value = currentDate;
+    document.getElementById('streakPill').textContent = `🔥 连续打卡 ${calcStreak()} 天`;
+    renderToday();
+    renderWorkout();
+    renderDiet();
+    renderSwaps();
+    renderProgress();
+  }
+
+  function renderToday() {
+    const day = getDay(currentDate);
+    const t = getTargets(day);
+    const n = calcNutrition(day);
+    const ws = calcWorkoutStats(day);
+    const pct = calcCompletion(day);
+
+    document.getElementById('todayScheduleBadge').textContent = ws.workout.label;
+    document.getElementById('todayDayLabel').textContent = `${weekdayName(currentDate)}${currentDate === todayStr() ? ' · 今天' : ''}`;
+    document.getElementById('heroGreeting').textContent =
+      pct >= 90 ? '状态拉满，稳稳薄肌节奏！' :
+      pct >= 50 ? '推进得不错，补齐关键缺口即可' :
+      '今天的薄肌节奏，从蛋白和负重开始';
+
+    document.getElementById('heroSubtitle').textContent =
+      `${ws.workout.label} · 热量目标 ${t.cal} kcal · 蛋白目标 ${t.protein} g`;
+
+    // Ring
+    const circ = 2 * Math.PI * 42;
+    document.getElementById('overallRing').style.strokeDashoffset = circ * (1 - pct / 100);
+    document.getElementById('overallPct').textContent = `${pct}%`;
+
+    const checkinBtn = document.getElementById('dailyCheckinBtn');
+    if (day.checkedIn) {
+      checkinBtn.textContent = '✓ 今日已打卡（点击取消）';
+      checkinBtn.classList.add('checked');
+    } else {
+      checkinBtn.textContent = '完成今日打卡';
+      checkinBtn.classList.remove('checked');
+    }
+
+    // KPIs
+    document.getElementById('kpiProteinVal').textContent = n.protein;
+    document.getElementById('kpiProteinTarget').textContent = t.protein;
+    document.getElementById('kpiProteinBar').style.width = `${Math.min(100, (n.protein / t.protein) * 100)}%`;
+    const pSt = document.getElementById('kpiProteinStatus');
+    if (n.protein >= t.protein * 0.92) { pSt.textContent = '已达标'; pSt.className = 'kpi-status ok'; }
+    else if (n.protein >= t.protein * 0.6) { pSt.textContent = '差一点'; pSt.className = 'kpi-status warn'; }
+    else { pSt.textContent = '严重不足'; pSt.className = 'kpi-status alert'; }
+
+    document.getElementById('kpiCalVal').textContent = n.cal;
+    document.getElementById('kpiCalTarget').textContent = t.cal;
+    document.getElementById('kpiCalBar').style.width = `${Math.min(100, (n.cal / t.cal) * 100)}%`;
+    const cSt = document.getElementById('kpiCalStatus');
+    if (n.cal === 0) { cSt.textContent = '未录入'; cSt.className = 'kpi-status'; }
+    else if (n.cal < 1500) { cSt.textContent = '过低预警'; cSt.className = 'kpi-status alert'; }
+    else if (n.cal > t.cal + 250) { cSt.textContent = '略超标'; cSt.className = 'kpi-status warn'; }
+    else if (n.cal >= t.cal - 250) { cSt.textContent = '区间理想'; cSt.className = 'kpi-status ok'; }
+    else { cSt.textContent = '偏低'; cSt.className = 'kpi-status warn'; }
+
+    document.getElementById('kpiWaterVal').textContent = day.water || 0;
+    document.getElementById('kpiWaterTarget').textContent = t.water;
+    document.getElementById('kpiWaterBar').style.width = `${Math.min(100, ((day.water || 0) / t.water) * 100)}%`;
+
+    document.getElementById('kpiWorkoutVal').textContent = ws.doneSets;
+    document.getElementById('kpiWorkoutTarget').textContent = ws.totalSets;
+    document.getElementById('kpiWorkoutBar').style.width = `${ws.totalSets ? (ws.doneSets / ws.totalSets) * 100 : 100}%`;
+    const wSt = document.getElementById('kpiWorkoutStatus');
+    if (ws.doneSets >= ws.totalSets && ws.totalSets > 0) { wSt.textContent = '已完成'; wSt.className = 'kpi-status ok'; }
+    else if (ws.doneSets > 0) { wSt.textContent = '进行中'; wSt.className = 'kpi-status warn'; }
+    else { wSt.textContent = '待开始'; wSt.className = 'kpi-status'; }
+
+    // Metrics inputs
+    document.getElementById('inputWeight').value = day.weight ?? '';
+    document.getElementById('inputWaist').value = day.waist ?? '';
+    document.getElementById('inputSteps').value = day.steps ?? '';
+    document.getElementById('inputSleep').value = day.sleep ?? '';
+    document.getElementById('inputNotes').value = day.notes ?? '';
+
+    // Mini macro row
+    document.getElementById('miniCarbVal').textContent = n.carb;
+    document.getElementById('miniCarbTarget').textContent = t.carb;
+    document.getElementById('miniFatVal').textContent = n.fat;
+    document.getElementById('miniFatTarget').textContent = t.fat;
+    document.getElementById('miniAlcVal').textContent = `${n.alcohol} 份`;
+    document.getElementById('miniAlcVal').style.color = n.alcohol > 0 ? '#fb7185' : 'var(--text)';
+
+    renderGaps(day, t, n, ws);
+    renderWeekStrip();
+  }
+
+  function renderGaps(day, t, n, ws) {
+    const gaps = [];
+
+    // 1. Protein gap
+    const pDiff = Math.round(t.protein - n.protein);
+    if (pDiff > 12) {
+      const scoops = (pDiff / 24).toFixed(1);
+      const chicken = Math.round((pDiff / 62) * 200);
+      gaps.push({
+        type: pDiff > 60 ? 'alert' : 'warn',
+        icon: '🥩',
+        title: `蛋白质还差 ${pDiff} g`,
+        detail: `可立刻补：约 ${scoops} 勺蛋白粉，或 ${chicken}g 熟鸡胸肉 / 瘦牛肉，或无糖希腊酸奶 + 2 个蛋。`
+      });
+    } else {
+      gaps.push({
+        type: 'ok',
+        icon: '✅',
+        title: '蛋白质基本达标',
+        detail: `今日已摄入 ${n.protein} g（目标 ${t.protein} g），稳稳保住你的负重引体肌肉量。`
+      });
+    }
+
+    // 2. Calorie / Under-eating warning (tailored to user!)
+    const cDiff = t.cal - n.cal;
+    if (n.cal === 0) {
+      gaps.push({
+        type: 'info',
+        icon: '🍽️',
+        title: '还没录入今日饮食',
+        detail: '去「饮食打卡」一键点选 Nutri-Brex、酸奶、蛋白粉和晚餐，系统会马上算出缺口。'
+      });
+    } else if (n.cal < 1450) {
+      gaps.push({
+        type: 'alert',
+        icon: '⚠️',
+        title: `热量过低（距目标还差 ${cDiff} kcal）`,
+        detail: '低于 1500 kcal 容易触发“节能保脂 + 掉肌肉”——正是 18% 体脂卡住的原因。请优先加瘦肉和蛋白粉。'
+      });
+    } else if (cDiff < -220) {
+      gaps.push({
+        type: 'warn',
+        icon: '📊',
+        title: `今日热量略超 ${Math.abs(cDiff)} kcal`,
+        detail: '不用绝食补救！今晚多走 2,500–3,000 步即可抵消；明天继续按正常高蛋白执行。'
+      });
+    } else {
+      gaps.push({
+        type: 'ok',
+        icon: '🎯',
+        title: '热量区间非常理想',
+        detail: `当前 ${n.cal} kcal（目标 ${t.cal} kcal），处于温柔掉脂不掉肌的黄金窗口。`
+      });
+    }
+
+    // 3. Training gap
+    if (ws.missingExercises.length > 0) {
+      gaps.push({
+        type: 'info',
+        icon: '⚡',
+        title: `今日「${ws.workout.label}」未完成`,
+        detail: `还剩：${ws.missingExercises.slice(0, 3).join('、')}${ws.missingExercises.length > 3 ? ' 等' : ''}。`
+      });
+    } else {
+      gaps.push({
+        type: 'ok',
+        icon: '💪',
+        title: `今日「${ws.workout.label}」全部完成`,
+        detail: '高质量完成全部有效组！记得练后补足水分和蛋白质。'
+      });
+    }
+
+    // 4. Water / Steps / Sleep / Alcohol
+    if ((day.water || 0) < t.water * 0.75) {
+      gaps.push({
+        type: 'warn',
+        icon: '💧',
+        title: `饮水还差 ${Math.max(0, t.water - (day.water || 0))} ml`,
+        detail: '高蛋白饮食 + 减脂期多喝水能明显减少假性饥饿，帮代谢提速。'
+      });
+    }
+
+    if (n.alcohol > 0) {
+      gaps.push({
+        type: 'alert',
+        icon: '🍺',
+        title: `已记录 ${n.alcohol} 份酒精`,
+        detail: '身体会优先代谢酒精、暂停燃脂。多喝 500ml 水，点「替代方案 → 今晚应酬」看第二天回收步骤。'
+      });
+    } else if (day.steps !== '' && Number(day.steps) < t.steps * 0.75) {
+      gaps.push({
+        type: 'warn',
+        icon: '🚶',
+        title: `步数还差 ${Math.max(0, t.steps - Number(day.steps))} 步`,
+        detail: '饭后走 20 分钟既控糖又能稳稳拉高全天燃脂缺口。'
+      });
+    } else if (day.sleep !== '' && Number(day.sleep) < t.sleep) {
+      gaps.push({
+        type: 'warn',
+        icon: '😴',
+        title: `昨晚睡眠偏少（${day.sleep}h）`,
+        detail: '40 岁练薄肌恢复是核心，今晚尽量早睡 30–60 分钟，降低皮质醇。'
+      });
+    }
+
+    const container = document.getElementById('gapList');
+    container.innerHTML = gaps.map(g => `
+      <div class="gap-item ${g.type}">
+        <div class="gap-icon">${g.icon}</div>
+        <div>
+          <div class="gap-title">${g.title}</div>
+          <div class="gap-detail">${g.detail}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderWeekStrip() {
+    const strip = document.getElementById('weekStrip');
+    const items = [];
+    for (let i = -6; i <= 0; i++) {
+      const ds = shiftDate(currentDate, i);
+      const d = store.days[ds];
+      const pct = d ? calcCompletion(d) : 0;
+      const dotCls = d?.checkedIn ? 'done' : (pct >= 30 ? 'partial' : '');
+      const dayNum = ds.split('-')[2];
+      const shortW = weekdayName(ds).replace('星期', '周');
+      items.push(`
+        <div class="week-day ${ds === currentDate ? 'selected' : ''}" data-date="${ds}">
+          <div class="wd-name">${shortW}</div>
+          <div class="wd-num">${dayNum}</div>
+          <div class="wd-dot ${dotCls}"></div>
+        </div>
+      `);
+    }
+    strip.innerHTML = items.join('');
+    strip.querySelectorAll('.week-day').forEach(el => {
+      el.addEventListener('click', () => {
+        currentDate = el.dataset.date;
+        renderAll();
+      });
+    });
+  }
+
+  function renderWorkout() {
+    const day = getDay(currentDate);
+    const w = WORKOUTS[day.workoutType] || WORKOUTS.rest;
+    document.getElementById('workoutTitle').textContent = w.title;
+    document.getElementById('workoutDesc').textContent = w.desc;
+
+    document.querySelectorAll('#workoutTypePills .pill-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.type === day.workoutType);
+    });
+
+    const list = document.getElementById('exerciseList');
+    list.innerHTML = w.exercises.map(ex => {
+      const sets = ensureExerciseSets(day, ex);
+      const doneCount = sets.filter(s => s.done).length;
+      return `
+        <div class="exercise-card">
+          <div class="ex-head">
+            <div>
+              <div class="ex-name">${ex.name}</div>
+              <div class="ex-meta">目标：${ex.target}</div>
+              <div class="ex-cue">要点：${ex.cue}</div>
+            </div>
+            <span class="badge ${doneCount === sets.length ? 'green' : 'subtle'}">${doneCount} / ${sets.length} 组</span>
+          </div>
+          <div class="sets-grid">
+            ${sets.map((s, idx) => `
+              <div class="set-row ${s.done ? 'done' : ''}">
+                <input type="checkbox" class="set-check" data-ex="${ex.id}" data-idx="${idx}" ${s.done ? 'checked' : ''} />
+                <span class="set-label">第 ${idx + 1} 组</span>
+                <input type="text" class="set-input" data-ex="${ex.id}" data-idx="${idx}" data-field="weight" value="${s.weight}" title="负重(kg)" />
+                <span style="color:var(--text-dim);font-size:11px;">×</span>
+                <input type="text" class="set-input" data-ex="${ex.id}" data-idx="${idx}" data-field="reps" value="${s.reps}" title="次数/时长" />
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    list.querySelectorAll('.set-check').forEach(chk => {
+      chk.addEventListener('change', () => {
+        const d = getDay(currentDate);
+        d.sets[chk.dataset.ex][Number(chk.dataset.idx)].done = chk.checked;
+        saveStore();
+        renderAll();
+        if (chk.checked) showToast('已完成 1 组！可点击计时器休息');
+      });
+    });
+
+    list.querySelectorAll('.set-input').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const d = getDay(currentDate);
+        d.sets[inp.dataset.ex][Number(inp.dataset.idx)][inp.dataset.field] = inp.value;
+        saveStore();
+        renderProgress();
+      });
+    });
+  }
+
+  function renderDiet() {
+    const day = getDay(currentDate);
+    const n = calcNutrition(day);
+    const t = getTargets(day);
+
+    document.getElementById('dietSumProtein').textContent = `蛋白 ${n.protein} / ${t.protein}g`;
+    document.getElementById('dietSumCal').textContent = `热量 ${n.cal} / ${t.cal} kcal`;
+    document.getElementById('dietSumCarb').textContent = `碳水 ${n.carb}g`;
+    document.getElementById('dietSumFat').textContent = `脂肪 ${n.fat}g`;
+    document.getElementById('waterTargetText').textContent = t.water;
+    document.getElementById('waterCurrentText').textContent = `${day.water || 0} ml`;
+
+    const slotsEl = document.getElementById('mealSlots');
+    slotsEl.innerHTML = MEAL_SLOTS.map(slot => {
+      const items = day.foods[slot.id] || [];
+      const slotProt = Math.round(items.reduce((a, b) => a + (Number(b.protein) || 0), 0) * 10) / 10;
+      const slotCal = Math.round(items.reduce((a, b) => a + (Number(b.cal) || 0), 0));
+      return `
+        <div class="meal-card">
+          <div class="meal-head">
+            <div>
+              <div class="meal-title">${slot.title}</div>
+              <div class="meal-target">${slot.target}</div>
+            </div>
+            <span class="badge ${slotProt > 0 ? 'green' : 'subtle'}">${slotProt}g 蛋白 · ${slotCal} kcal</span>
+          </div>
+          <div class="meal-items">
+            ${items.length === 0
+              ? `<div class="empty-hint">暂未记录，可在下方一键添加</div>`
+              : items.map((item, idx) => `
+                  <div class="food-entry">
+                    <div class="food-entry-main">
+                      ${item.thumb ? `<img src="${item.thumb}" class="food-thumb" data-slot="${slot.id}" data-idx="${idx}" alt="${item.name}" title="点击查看大图" />` : ''}
+                      <div>
+                        <div>${item.name}</div>
+                        <div class="food-entry-meta">${item.cal} kcal · 蛋白 ${item.protein}g · 碳水 ${item.carb || 0}g · 脂肪 ${item.fat || 0}g${item.alcohol ? ' · 🍺酒精' : ''}</div>
+                      </div>
+                    </div>
+                    <button class="food-del" data-slot="${slot.id}" data-idx="${idx}" title="删除">×</button>
+                  </div>
+                `).join('')
+            }
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    slotsEl.querySelectorAll('.food-del').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const d = getDay(currentDate);
+        d.foods[btn.dataset.slot].splice(Number(btn.dataset.idx), 1);
+        saveStore();
+        renderAll();
+      });
+    });
+
+    slotsEl.querySelectorAll('.food-thumb').forEach(img => {
+      img.addEventListener('click', () => {
+        const d = getDay(currentDate);
+        const item = d.foods[img.dataset.slot]?.[Number(img.dataset.idx)];
+        if (item?.thumb) {
+          document.getElementById('photoModalTitle').textContent = item.name;
+          document.getElementById('photoModalImg').src = item.thumb;
+          document.getElementById('photoModal').hidden = false;
+        }
+      });
+    });
+
+    updateAiStatusBadge();
+
+    const qGrid = document.getElementById('quickFoodGrid');
+    qGrid.innerHTML = QUICK_FOODS.map((f, idx) => `
+      <button class="qf-btn" data-qidx="${idx}">
+        <div class="qf-name">${f.name}</div>
+        <div class="qf-meta">${f.cal} kcal · 蛋白 ${f.protein}g</div>
+      </button>
+    `).join('');
+
+    qGrid.querySelectorAll('.qf-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const food = QUICK_FOODS[Number(btn.dataset.qidx)];
+        const slot = document.getElementById('quickMealSlot').value;
+        addFood(slot, { ...food });
+        showToast(`已添加到「${MEAL_SLOTS.find(s => s.id === slot).title}」`);
+      });
+    });
+  }
+
+  function addFood(slot, food) {
+    const day = getDay(currentDate);
+    day.foods[slot].push(food);
+    saveStore();
+    renderAll();
+  }
+
+  // --- Smart Food: Photo + Brand Lookup + Optional Gemini AI ---
+  function updateAiStatusBadge() {
+    const badge = document.getElementById('aiStatusBadge');
+    const hasKey = Boolean(store.settings.geminiKey?.trim());
+    if (badge) {
+      badge.textContent = hasKey ? 'AI 识图已启用' : '本地品牌库模式';
+      badge.className = hasKey ? 'badge green' : 'badge subtle';
+    }
+    const openBtn = document.getElementById('openAiKeyBtn');
+    if (openBtn) openBtn.textContent = hasKey ? '修改 AI Key' : '配置 AI Key';
+  }
+
+  function resizeImageToDataUrl(file, maxSide, quality) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = reject;
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = reject;
+        img.onload = () => {
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function clearPendingPhoto() {
+    pendingPhoto = null;
+    const input = document.getElementById('foodPhotoInput');
+    if (input) input.value = '';
+    const img = document.getElementById('foodPhotoPreview');
+    img.src = '';
+    img.hidden = true;
+    document.getElementById('photoPlaceholder').hidden = false;
+    document.getElementById('photoClearBtn').hidden = true;
+    document.getElementById('savePhotoManualBtn').hidden = true;
+  }
+
+  function renderBrandMatches(query) {
+    const box = document.getElementById('brandMatchList');
+    const q = (query || '').trim().toLowerCase();
+    if (!q) {
+      box.hidden = true;
+      box.innerHTML = '';
+      return;
+    }
+    const terms = q.split(/\s+/).filter(Boolean);
+    const hits = BRAND_FOODS.filter(item => {
+      const hay = `${item.brand} ${item.name} ${item.weight} ${item.kw}`.toLowerCase();
+      return terms.every(t => hay.includes(t));
+    }).slice(0, 6);
+
+    if (hits.length === 0) {
+      box.hidden = true;
+      box.innerHTML = '';
+      document.getElementById('smartHintText').textContent = store.settings.geminiKey
+        ? '本地未命中，点「AI 识别热量与克重」直接查询'
+        : '本地未命中，可配置 AI Key 识别，或直接下方手动录入';
+      return;
+    }
+    document.getElementById('smartHintText').textContent = `命中 ${hits.length} 条品牌数据，点击自动填入`;
+    box.hidden = false;
+    box.innerHTML = hits.map((item, i) => `
+      <button type="button" class="brand-match-item" data-bidx="${i}">
+        <div class="bm-brand">${item.brand}</div>
+        <div class="bm-name">${item.name} · ${item.weight}</div>
+        <div class="bm-meta">${item.cal} kcal · 蛋白 ${item.protein}g · 碳 ${item.carb}g · 脂 ${item.fat}g</div>
+      </button>
+    `).join('');
+
+    box.querySelectorAll('.brand-match-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const picked = hits[Number(btn.dataset.bidx)];
+        showSmartResult({
+          title: `本地品牌匹配：${picked.brand}`,
+          name: `${picked.brand} ${picked.name}`.trim(),
+          weight: picked.weight,
+          cal: picked.cal,
+          protein: picked.protein,
+          carb: picked.carb,
+          fat: picked.fat,
+          alcohol: picked.alcohol || 0,
+          note: '来自内置品牌库，可根据你实际吃的份量微调数值。'
+        });
+        box.hidden = true;
+      });
+    });
+  }
+
+  function showSmartResult(res) {
+    pendingResult = { alcohol: res.alcohol || 0 };
+    document.getElementById('srTitle').textContent = res.title || '识别结果（可微调）';
+    document.getElementById('srWeightBadge').textContent = res.weight || '约 1 份';
+    document.getElementById('srNote').textContent = res.note || '';
+    document.getElementById('srName').value = res.name || '';
+    document.getElementById('srWeight').value = res.weight || '';
+    document.getElementById('srCal').value = Math.round(Number(res.cal) || 0);
+    document.getElementById('srProtein').value = Math.round((Number(res.protein) || 0) * 10) / 10;
+    document.getElementById('srCarb').value = Math.round((Number(res.carb) || 0) * 10) / 10;
+    document.getElementById('srFat').value = Math.round((Number(res.fat) || 0) * 10) / 10;
+    document.getElementById('smartResultCard').hidden = false;
+  }
+
+  async function analyzeFoodWithGemini() {
+    const query = document.getElementById('brandSearchInput').value.trim();
+    const apiKey = (store.settings.geminiKey || '').trim();
+
+    if (!pendingPhoto && !query) {
+      showToast('请先拍一张食物/营养表照片，或输入品牌/食物名');
+      return;
+    }
+
+    // If no API key yet, try local match first or prompt user to add key
+    if (!apiKey) {
+      if (query) {
+        renderBrandMatches(query);
+      }
+      showToast('请先点右上角「配置 AI Key」填入 Gemini API Key');
+      document.getElementById('settingsBtn').click();
+      return;
+    }
+
+    const btn = document.getElementById('aiAnalyzeBtn');
+    const oldText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '识别中...';
+
+    try {
+      const prompt = `你是一名精确的中文营养师。请根据提供的食物图片和/或文字品牌描述，识别食品名称并估算实际摄入克重与营养素。
+如果是包装营养成分表，请结合单份或估算食用克重计算。
+文字补充信息：${query || '无（仅根据图片判断）'}
+请**只输出纯 JSON 对象**，不要 markdown 代码块，不要多余解释，格式如下：
+{"name":"食物/品牌名称","weight":"估算克重或份量，如 1杯(135g) 或 约200g","cal":数值,"protein":数值,"carb":数值,"fat":数值,"alcohol":0或1,"note":"一句简短说明估算依据"}`;
+
+      const input = [{ type: 'text', text: prompt }];
+      if (pendingPhoto) {
+        input.push({
+          type: 'image',
+          data: pendingPhoto.aiBase64,
+          mime_type: pendingPhoto.mimeType || 'image/jpeg'
+        });
+      }
+
+      const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+        method: 'POST',
+        headers: {
+          'x-goog-api-key': apiKey,
+          'Content-Type': 'application/json',
+          'Api-Revision': '2026-05-20'
+        },
+        body: JSON.stringify({
+          model: 'gemini-4-hydrogen',
+          input
+        })
+      });
+
+      const data = await resp.json();
+      if (!resp.ok) {
+        throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+      }
+
+      let text = data.output_text || '';
+      if (!text && Array.isArray(data.outputs)) {
+        const last = data.outputs[data.outputs.length - 1];
+        text = last?.text || (last?.content || []).map(c => c.text || '').join('');
+      }
+      const match = String(text).match(/\{[\s\S]*\}/);
+      if (!match) throw new Error('模型未返回有效 JSON，请换清晰一点的照片或补充文字重试');
+      const parsed = JSON.parse(match[0]);
+
+      showSmartResult({
+        title: '✨ AI 识别完成（可微调）',
+        name: parsed.name || query || '未命名食物',
+        weight: parsed.weight || '约 1 份',
+        cal: parsed.cal,
+        protein: parsed.protein,
+        carb: parsed.carb,
+        fat: parsed.fat,
+        alcohol: parsed.alcohol ? 1 : 0,
+        note: parsed.note || '已根据图片/品牌估算，请核对后记入。'
+      });
+      showToast('识别成功，请核对后一键记入');
+    } catch (err) {
+      console.error(err);
+      showToast(`识别失败：${err.message || '请检查网络或 API Key'}`);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = oldText;
+    }
+  }
+
+  function renderSwaps() {
+    const btnGrid = document.getElementById('scenarioButtons');
+    btnGrid.innerHTML = SCENARIOS.map(sc => `
+      <button class="scenario-btn ${sc.id === activeScenario ? 'active' : ''}" data-sc="${sc.id}">
+        <div class="sc-icon">${sc.icon}</div>
+        <div class="sc-title">${sc.title}</div>
+        <div class="sc-sub">${sc.sub}</div>
+      </button>
+    `).join('');
+
+    btnGrid.querySelectorAll('.scenario-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeScenario = btn.dataset.sc;
+        renderSwaps();
+      });
+    });
+
+    const sc = SCENARIOS.find(s => s.id === activeScenario) || SCENARIOS[0];
+    const detail = document.getElementById('scenarioDetail');
+    detail.innerHTML = `
+      <div class="card-header wrap">
+        <div>
+          <h3>${sc.icon} ${sc.headline}</h3>
+          <p class="card-sub">按这 3 步做，把今天的偏差降到最低</p>
+        </div>
+        ${sc.quickAction ? `<button class="primary-btn small" id="scQuickAddBtn">${sc.quickAction.label}</button>` : ''}
+      </div>
+      <div class="scenario-steps">
+        ${sc.steps.map(st => `
+          <div class="step-box">
+            <div class="step-tag">${st.tag}</div>
+            <p>${st.text}</p>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    const qaBtn = document.getElementById('scQuickAddBtn');
+    if (qaBtn && sc.quickAction) {
+      qaBtn.addEventListener('click', () => {
+        addFood(sc.quickAction.slot, { ...sc.quickAction.food });
+        showToast(`已记录：${sc.quickAction.food.name}`);
+      });
+    }
+  }
+
+  function renderProgress() {
+    const entries = Object.keys(store.days).sort();
+    const weights = entries
+      .filter(ds => store.days[ds].weight !== '' && store.days[ds].weight != null)
+      .map(ds => ({ ds, val: Number(store.days[ds].weight) }))
+      .slice(-14);
+
+    const waists = entries
+      .filter(ds => store.days[ds].waist !== '' && store.days[ds].waist != null)
+      .map(ds => ({ ds, val: Number(store.days[ds].waist) }));
+
+    document.getElementById('progWeightNow').textContent = weights.length ? weights[weights.length - 1].val.toFixed(1) : '82.0';
+    document.getElementById('progWaistNow').textContent = waists.length ? waists[waists.length - 1].val.toFixed(1) : '—';
+
+    // Pull-up best
+    let bestScore = -1;
+    let bestLabel = '+5kg × 12';
+    entries.forEach(ds => {
+      const d = store.days[ds];
+      ['pullup_wide', 'pullup_chin'].forEach(id => {
+        (d.sets?.[id] || []).forEach(s => {
+          if (!s.done) return;
+          const wNum = parseFloat(String(s.weight).replace(/[^\d.-]/g, '')) || 0;
+          const rNum = parseInt(String(s.reps).replace(/[^\d]/g, ''), 10) || 0;
+          const score = wNum * 10 + rNum;
+          if (score > bestScore && rNum > 0) {
+            bestScore = score;
+            bestLabel = `${wNum >= 0 ? '+' : ''}${wNum}kg × ${rNum}`;
+          }
+        });
+      });
+    });
+    document.getElementById('progPullupBest').textContent = bestLabel;
+
+    const totalCheckins = entries.filter(ds => store.days[ds].checkedIn).length;
+    document.getElementById('progTotalCheckins').textContent = totalCheckins;
+
+    // Weight SVG Chart
+    const wBox = document.getElementById('weightChart');
+    if (weights.length < 2) {
+      wBox.innerHTML = `<div class="chart-empty">录入至少 2 天晨起体重后自动生成趋势曲线</div>`;
+    } else {
+      const goal = Number(store.settings.goalWeight) || 77.5;
+      const vals = weights.map(w => w.val).concat([goal]);
+      const min = Math.floor(Math.min(...vals) - 0.5);
+      const max = Math.ceil(Math.max(...vals) + 0.5);
+      const W = 460, H = 190, padL = 38, padR = 16, padT = 18, padB = 28;
+      const x = i => padL + (i / (weights.length - 1)) * (W - padL - padR);
+      const y = v => padT + (1 - (v - min) / Math.max(1, max - min)) * (H - padT - padB);
+      const pts = weights.map((w, i) => `${x(i)},${y(w.val)}`).join(' ');
+      const gy = y(goal);
+      wBox.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}">
+          <line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#22c55e" stroke-dasharray="4 4" opacity="0.6" />
+          <text x="${padL + 4}" y="${gy - 5}" fill="#4ade80" font-size="10">目标 ${goal}kg</text>
+          <polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${pts}" stroke-linejoin="round" stroke-linecap="round"/>
+          ${weights.map((w, i) => `
+            <circle cx="${x(i)}" cy="${y(w.val)}" r="3.5" fill="#38bdf8" />
+            <text x="${x(i)}" y="${y(w.val) - 8}" text-anchor="middle" fill="#cbd5e1" font-size="10">${w.val}</text>
+            <text x="${x(i)}" y="${H - 8}" text-anchor="middle" fill="#64748b" font-size="10">${w.ds.slice(5)}</text>
+          `).join('')}
+        </svg>
+      `;
+    }
+
+    // Protein 7-day bar chart
+    const pBox = document.getElementById('proteinChart');
+    const pTarget = Number(store.settings.protein) || 150;
+    const last7 = [];
+    for (let i = -6; i <= 0; i++) {
+      const ds = shiftDate(currentDate, i);
+      const d = store.days[ds];
+      last7.push({ ds, val: d ? calcNutrition(d).protein : 0 });
+    }
+    const maxP = Math.max(pTarget * 1.15, ...last7.map(x => x.val), 100);
+    const W = 460, H = 190, padL = 34, padR = 14, padT = 18, padB = 28;
+    const bw = (W - padL - padR) / 7 - 12;
+    const py = v => padT + (1 - v / maxP) * (H - padT - padB);
+    const ty = py(pTarget);
+    pBox.innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}">
+        <line x1="${padL}" y1="${ty}" x2="${W - padR}" y2="${ty}" stroke="#22c55e" stroke-dasharray="4 4" opacity="0.65" />
+        <text x="${W - padR}" y="${ty - 5}" text-anchor="end" fill="#4ade80" font-size="10">目标 ${pTarget}g</text>
+        ${last7.map((item, i) => {
+          const xPos = padL + i * ((W - padL - padR) / 7) + 6;
+          const barTop = py(item.val);
+          const barH = Math.max(2, H - padB - barTop);
+          const fill = item.val >= pTarget * 0.9 ? '#22c55e' : (item.val >= pTarget * 0.55 ? '#f59e0b' : '#475569');
+          return `
+            <rect x="${xPos}" y="${barTop}" width="${bw}" height="${barH}" rx="4" fill="${fill}" />
+            <text x="${xPos + bw / 2}" y="${barTop - 5}" text-anchor="middle" fill="#cbd5e1" font-size="10">${Math.round(item.val)}</text>
+            <text x="${xPos + bw / 2}" y="${H - 8}" text-anchor="middle" fill="#64748b" font-size="10">${item.ds.slice(5)}</text>
+          `;
+        }).join('')}
+      </svg>
+    `;
+
+    // History list
+    const hList = document.getElementById('historyList');
+    const recent = entries.slice().reverse().slice(0, 14);
+    if (!recent.length) {
+      hList.innerHTML = `<div class="empty-hint">还没有历史记录，今天先打一次卡吧！</div>`;
+    } else {
+      hList.innerHTML = recent.map(ds => {
+        const d = store.days[ds];
+        const n = calcNutrition(d);
+        const ws = calcWorkoutStats(d);
+        return `
+          <div class="history-row" data-date="${ds}">
+            <div class="history-date">${ds} · ${weekdayName(ds)} ${d.checkedIn ? '<span class="badge green">已打卡</span>' : ''}</div>
+            <div class="history-meta">
+              <span>${ws.workout.label} (${ws.doneSets}/${ws.totalSets}组)</span>
+              <span>蛋白 ${n.protein}g</span>
+              <span>${n.cal} kcal</span>
+              ${d.weight ? `<span>体重 ${d.weight}kg</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      hList.querySelectorAll('.history-row').forEach(r => {
+        r.addEventListener('click', () => {
+          currentDate = r.dataset.date;
+          switchTab('today');
+          renderAll();
+        });
+      });
+    }
+  }
+
+  // Tabs
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tabId}`));
+    document.querySelectorAll('.nav-tab, .m-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+    if (tabId === 'progress') renderProgress();
+  }
+
+  // Rest Timer
+  function updateTimerDisplay() {
+    const m = String(Math.floor(timerRemaining / 60)).padStart(2, '0');
+    const s = String(timerRemaining % 60).padStart(2, '0');
+    document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+  }
+
+  function stopTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    document.getElementById('timerToggleBtn').textContent = '开始';
+  }
+
+  function toggleTimer() {
+    if (timerInterval) {
+      stopTimer();
+      return;
+    }
+    if (timerRemaining <= 0) timerRemaining = timerSec;
+    document.getElementById('timerToggleBtn').textContent = '暂停';
+    timerInterval = setInterval(() => {
+      timerRemaining--;
+      updateTimerDisplay();
+      if (timerRemaining <= 0) {
+        stopTimer();
+        showToast('⏰ 休息结束，开始下一组！');
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.value = 660;
+          osc.connect(ctx.destination);
+          osc.start();
+          setTimeout(() => osc.stop(), 180);
+        } catch (e) {}
+      }
+    }, 1000);
+  }
+
+  // Event Wiring
+  function bindEvents() {
+    document.querySelectorAll('.nav-tab, .m-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('[data-jump]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.jump));
+    });
+
+    document.getElementById('prevDayBtn').addEventListener('click', () => {
+      currentDate = shiftDate(currentDate, -1);
+      renderAll();
+    });
+    document.getElementById('nextDayBtn').addEventListener('click', () => {
+      currentDate = shiftDate(currentDate, 1);
+      renderAll();
+    });
+    document.getElementById('todayBtn').addEventListener('click', () => {
+      currentDate = todayStr();
+      renderAll();
+    });
+    document.getElementById('datePicker').addEventListener('change', e => {
+      if (e.target.value) {
+        currentDate = e.target.value;
+        renderAll();
+      }
+    });
+
+    document.getElementById('switchScheduleBtn').addEventListener('click', () => switchTab('workout'));
+
+    document.getElementById('dailyCheckinBtn').addEventListener('click', () => {
+      const d = getDay(currentDate);
+      d.checkedIn = !d.checkedIn;
+      saveStore();
+      renderAll();
+      showToast(d.checkedIn ? '🎉 今日打卡完成！' : '已取消今日打卡');
+    });
+
+    document.getElementById('quickWaterBtn').addEventListener('click', () => {
+      const d = getDay(currentDate);
+      d.water = Math.max(0, (d.water || 0) + 250);
+      saveStore();
+      renderAll();
+      showToast('💧 +250ml 饮水已记录');
+    });
+
+    document.querySelectorAll('.water-add').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const d = getDay(currentDate);
+        d.water = Math.max(0, (d.water || 0) + Number(btn.dataset.ml));
+        saveStore();
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('#workoutTypePills .pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const d = getDay(currentDate);
+        d.workoutType = btn.dataset.type;
+        saveStore();
+        renderAll();
+        showToast(`今日已切换为：${WORKOUTS[btn.dataset.type].label}`);
+      });
+    });
+
+    // Body metrics autosave
+    const fieldMap = {
+      inputWeight: 'weight',
+      inputWaist: 'waist',
+      inputSteps: 'steps',
+      inputSleep: 'sleep',
+      inputNotes: 'notes'
+    };
+    Object.entries(fieldMap).forEach(([id, key]) => {
+      document.getElementById(id).addEventListener('change', e => {
+        const d = getDay(currentDate);
+        d[key] = e.target.value;
+        saveStore();
+        renderAll();
+      });
+    });
+
+    // Custom food form
+    document.getElementById('customFoodForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const slot = document.getElementById('cfSlot').value;
+      const name = document.getElementById('cfName').value.trim();
+      const cal = Number(document.getElementById('cfCal').value) || 0;
+      const protein = Number(document.getElementById('cfProtein').value) || 0;
+      const carb = Number(document.getElementById('cfCarb').value) || 0;
+      const fat = Number(document.getElementById('cfFat').value) || 0;
+      if (!name) return;
+      addFood(slot, { name, cal, protein, carb, fat });
+      e.target.reset();
+      document.getElementById('cfCarb').value = 0;
+      document.getElementById('cfFat').value = 0;
+      showToast(`已添加：${name}`);
+    });
+
+    // Timer
+    document.querySelectorAll('.timer-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        stopTimer();
+        timerSec = Number(btn.dataset.sec);
+        timerRemaining = timerSec;
+        updateTimerDisplay();
+      });
+    });
+    document.getElementById('timerToggleBtn').addEventListener('click', toggleTimer);
+    document.getElementById('timerResetBtn').addEventListener('click', () => {
+      stopTimer();
+      timerRemaining = timerSec;
+      updateTimerDisplay();
+    });
+
+    // Settings Modal
+    const modal = document.getElementById('settingsModal');
+    const openSettings = () => {
+      document.getElementById('setCalTrain').value = store.settings.calTrain;
+      document.getElementById('setCalRest').value = store.settings.calRest;
+      document.getElementById('setProtein').value = store.settings.protein;
+      document.getElementById('setWater').value = store.settings.water;
+      document.getElementById('setSteps').value = store.settings.steps;
+      document.getElementById('setGoalWeight').value = store.settings.goalWeight;
+      document.getElementById('setGeminiKey').value = store.settings.geminiKey || '';
+      document.getElementById('setSaveThumbs').checked = store.settings.saveThumbs !== false;
+      modal.hidden = false;
+    };
+    document.getElementById('settingsBtn').addEventListener('click', openSettings);
+    document.getElementById('openAiKeyBtn').addEventListener('click', openSettings);
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => modal.hidden = true);
+    modal.addEventListener('click', e => { if (e.target === modal) modal.hidden = true; });
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      store.settings.calTrain = Number(document.getElementById('setCalTrain').value) || 2050;
+      store.settings.calRest = Number(document.getElementById('setCalRest').value) || 1850;
+      store.settings.protein = Number(document.getElementById('setProtein').value) || 150;
+      store.settings.water = Number(document.getElementById('setWater').value) || 2500;
+      store.settings.steps = Number(document.getElementById('setSteps').value) || 8500;
+      store.settings.goalWeight = Number(document.getElementById('setGoalWeight').value) || 77.5;
+      store.settings.geminiKey = document.getElementById('setGeminiKey').value.trim();
+      store.settings.saveThumbs = document.getElementById('setSaveThumbs').checked;
+      saveStore();
+      modal.hidden = true;
+      renderAll();
+      showToast('目标与 AI 设置已保存');
+    });
+
+    // Smart food photo upload & brand search events
+    document.getElementById('foodPhotoInput').addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const aiDataUrl = await resizeImageToDataUrl(file, 1024, 0.82);
+        const thumbUrl = await resizeImageToDataUrl(file, 260, 0.65);
+        pendingPhoto = {
+          aiBase64: aiDataUrl.split(',')[1],
+          mimeType: 'image/jpeg',
+          thumbUrl
+        };
+        const preview = document.getElementById('foodPhotoPreview');
+        preview.src = thumbUrl;
+        preview.hidden = false;
+        document.getElementById('photoPlaceholder').hidden = true;
+        document.getElementById('photoClearBtn').hidden = false;
+        document.getElementById('savePhotoManualBtn').hidden = false;
+        showToast('照片已就绪，点「AI 识别」或手动保存');
+      } catch (err) {
+        showToast('读取图片失败，请换一张图片');
+      }
+    });
+
+    document.getElementById('photoClearBtn').addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      clearPendingPhoto();
+    });
+
+    document.getElementById('brandSearchInput').addEventListener('input', e => {
+      renderBrandMatches(e.target.value);
+    });
+
+    document.getElementById('aiAnalyzeBtn').addEventListener('click', analyzeFoodWithGemini);
+
+    document.getElementById('savePhotoManualBtn').addEventListener('click', () => {
+      const q = document.getElementById('brandSearchInput').value.trim();
+      showSmartResult({
+        title: '保存照片并手动填写营养',
+        name: q || '拍照食物',
+        weight: '约 1 份',
+        cal: 0,
+        protein: 0,
+        carb: 0,
+        fat: 0,
+        note: '填入热量/蛋白后点击记入，照片缩略图会一起保存在记录里。'
+      });
+    });
+
+    document.getElementById('srAddBtn').addEventListener('click', () => {
+      const slot = document.getElementById('smartSlot').value;
+      const w = document.getElementById('srWeight').value.trim();
+      const rawName = document.getElementById('srName').value.trim() || '食物';
+      const entry = {
+        name: w && !rawName.includes(w) ? `${rawName} (${w})` : rawName,
+        cal: Number(document.getElementById('srCal').value) || 0,
+        protein: Number(document.getElementById('srProtein').value) || 0,
+        carb: Number(document.getElementById('srCarb').value) || 0,
+        fat: Number(document.getElementById('srFat').value) || 0,
+        alcohol: pendingResult?.alcohol || 0
+      };
+      if (pendingPhoto && store.settings.saveThumbs !== false) {
+        entry.thumb = pendingPhoto.thumbUrl;
+      }
+      addFood(slot, entry);
+      document.getElementById('smartResultCard').hidden = true;
+      document.getElementById('brandSearchInput').value = '';
+      document.getElementById('brandMatchList').hidden = true;
+      clearPendingPhoto();
+      pendingResult = null;
+      showToast(`已记入「${MEAL_SLOTS.find(s => s.id === slot).title}」`);
+    });
+
+    document.getElementById('srCancelBtn').addEventListener('click', () => {
+      document.getElementById('smartResultCard').hidden = true;
+      pendingResult = null;
+    });
+
+    // Photo lightbox
+    const photoModal = document.getElementById('photoModal');
+    document.getElementById('closePhotoModalBtn').addEventListener('click', () => photoModal.hidden = true);
+    photoModal.addEventListener('click', e => { if (e.target === photoModal) photoModal.hidden = true; });
+
+    document.getElementById('exportDataBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `lean-muscle-backup-${todayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出备份文件');
+    });
+
+    document.getElementById('importDataInput').addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && parsed.days) {
+            store = {
+              settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+              days: parsed.days
+            };
+            saveStore();
+            renderAll();
+            modal.hidden = true;
+            showToast('备份已导入成功！');
+          } else {
+            showToast('备份文件格式不正确');
+          }
+        } catch (err) {
+          showToast('解析 JSON 失败');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+      if (confirm('确定要清空所有本地打卡记录吗？此操作无法撤销。')) {
+        localStorage.removeItem(STORAGE_KEY);
+        store = { settings: { ...DEFAULT_SETTINGS }, days: {} };
+        saveStore();
+        modal.hidden = true;
+        renderAll();
+        showToast('已重置全部数据');
+      }
+    });
+  }
+
+  // Boot
+  bindEvents();
+  updateTimerDisplay();
+  renderAll();
+})();
