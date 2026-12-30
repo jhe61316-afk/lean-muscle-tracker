@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>SHRED · 190cm / 40岁 专属训练与饮食助手</title>
-  <link rel="stylesheet" href="styles.css?v=44" />
+  <link rel="stylesheet" href="styles.css?v=45" />
 </head>
 <body>
   <div class="app-shell">
@@ -712,6 +712,20 @@
     </div>
   </div>
 
+  <!-- Direct Meal Add Food Bottom Sheet -->
+  <div class="modal-backdrop picker-backdrop" id="mealAddModal" hidden>
+    <div class="picker-sheet meal-add-sheet">
+      <div class="picker-handle" aria-hidden="true"></div>
+      <div class="modal-head" style="margin-bottom:8px;">
+        <h3 id="mealAddTitle">添加到第一餐</h3>
+        <button class="icon-btn" id="closeMealAddBtn">✕</button>
+      </div>
+      <input type="text" id="mealAddSearch" class="food-lib-search" placeholder="🔍 搜酸奶、水煮蛋、鸡胸、香蕉..." style="margin-bottom:8px;" />
+      <div id="mealAddCats" class="food-cat-tabs" style="padding-bottom:8px;"></div>
+      <div id="mealAddList" class="meal-add-list"></div>
+    </div>
+  </div>
+
   <!-- Sleek Custom Bottom-Sheet Picker for Weight / Reps -->
   <div class="modal-backdrop picker-backdrop" id="setPickerModal" hidden>
     <div class="picker-sheet">
@@ -796,6 +810,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=44"></script>
+  <script src="app.js?v=45"></script>
 </body>
 </html>

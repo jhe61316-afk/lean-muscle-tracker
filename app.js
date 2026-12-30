@@ -1849,7 +1849,10 @@
               <div class="meal-title">${slot.title}</div>
               <div class="meal-target">${slot.target}</div>
             </div>
-            <span class="badge ${slotProt > 0 ? 'green' : 'subtle'}">${slotProt}g 蛋白 · ${slotCal} kcal</span>
+            <div class="meal-head-right">
+              <span class="badge ${slotProt > 0 ? 'green' : 'subtle'}">${slotProt}g 蛋白 · ${slotCal} kcal</span>
+              <button type="button" class="meal-add-btn" data-slot="${slot.id}">+ 添加</button>
+            </div>
           </div>
           <div class="meal-items">
             ${items.length === 0
@@ -1891,6 +1894,12 @@
         </div>
       `;
     }).join('');
+
+    slotsEl.querySelectorAll('.meal-add-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        openMealAddSheet(btn.dataset.slot);
+      });
+    });
 
     slotsEl.querySelectorAll('.meal-qchip').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -2047,6 +2056,70 @@
       document.getElementById('efRulerVal').textContent = `${clamped}×`;
     }
     document.getElementById('editFoodModal').hidden = false;
+  }
+
+  let mealAddSlot = 'meal1';
+  let mealAddCat = 'all';
+  let mealAddQuery = '';
+
+  function openMealAddSheet(slotId) {
+    mealAddSlot = slotId;
+    mealAddCat = 'all';
+    mealAddQuery = '';
+    const slotTitle = MEAL_SLOTS.find(s => s.id === slotId)?.title || '这一餐';
+    document.getElementById('mealAddTitle').textContent = `添加到「${slotTitle}」`;
+    document.getElementById('mealAddSearch').value = '';
+    renderMealAddSheet();
+    document.getElementById('mealAddModal').hidden = false;
+  }
+
+  function renderMealAddSheet() {
+    const catsEl = document.getElementById('mealAddCats');
+    catsEl.innerHTML = FOOD_CATEGORIES.map(c => `
+      <button type="button" class="food-cat-btn ${c.id === mealAddCat ? 'active' : ''}" data-cat="${c.id}">${c.label}</button>
+    `).join('');
+    catsEl.querySelectorAll('.food-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        mealAddCat = btn.dataset.cat;
+        renderMealAddSheet();
+      });
+    });
+
+    const myItems = (store.myFoods || []).map(f => ({
+      cat: 'mine', name: f.name, unit: f.weight || '已保存',
+      cal: f.cal, protein: f.protein, carb: f.carb || 0, fat: f.fat || 0,
+      alcohol: f.alcohol || 0, thumb: f.thumb || ''
+    }));
+    const pool = mealAddCat === 'mine'
+      ? myItems
+      : mealAddCat === 'all'
+        ? [...myItems, ...QUICK_FOODS]
+        : QUICK_FOODS.filter(f => f.cat === mealAddCat);
+    const q = (mealAddQuery || '').trim().toLowerCase();
+    const list = pool.filter(f => !q || `${f.name} ${f.unit || ''}`.toLowerCase().includes(q));
+
+    const listEl = document.getElementById('mealAddList');
+    listEl.innerHTML = list.length === 0
+      ? `<div class="empty-hint" style="grid-column:1/-1;">没有找到匹配食物</div>`
+      : list.map((f, i) => `
+        <button type="button" class="qf-btn" data-idx="${i}">
+          <div class="qf-name">${f.cat === 'mine' ? '⭐ ' : ''}${f.name}</div>
+          <div class="qf-meta">${f.cal} kcal · ${f.protein}g 蛋白</div>
+        </button>
+      `).join('');
+
+    listEl.querySelectorAll('.qf-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const f = list[Number(btn.dataset.idx)];
+        if (!f) return;
+        addFood(mealAddSlot, {
+          name: f.name, cal: f.cal, protein: f.protein, carb: f.carb, fat: f.fat,
+          alcohol: f.alcohol || 0, ...(f.thumb ? { thumb: f.thumb } : {})
+        });
+        const slotTitle = MEAL_SLOTS.find(s => s.id === mealAddSlot)?.title || '';
+        showToast(`✓ 已把「${f.name}」加入${slotTitle}`);
+      });
+    });
   }
 
   function addFood(slot, food) {
@@ -3147,6 +3220,15 @@
     const setPickerModal = document.getElementById('setPickerModal');
     document.getElementById('closeSetPickerBtn').addEventListener('click', () => setPickerModal.hidden = true);
     setPickerModal.addEventListener('click', e => { if (e.target === setPickerModal) setPickerModal.hidden = true; });
+
+    // Direct Meal Add Food Bottom Sheet
+    const mealAddModal = document.getElementById('mealAddModal');
+    document.getElementById('closeMealAddBtn').addEventListener('click', () => mealAddModal.hidden = true);
+    mealAddModal.addEventListener('click', e => { if (e.target === mealAddModal) mealAddModal.hidden = true; });
+    document.getElementById('mealAddSearch').addEventListener('input', e => {
+      mealAddQuery = e.target.value;
+      renderMealAddSheet();
+    });
     document.getElementById('demoSaveUrlBtn').addEventListener('click', () => {
       if (!activeDemoExId) return;
       const url = document.getElementById('demoCustomUrlInput').value.trim();
