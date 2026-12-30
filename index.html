@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>薄肌打卡台 · 190cm / 40岁 专属训练与饮食助手</title>
-  <link rel="stylesheet" href="styles.css?v=28" />
+  <link rel="stylesheet" href="styles.css?v=29" />
 </head>
 <body>
   <div class="app-shell">
@@ -253,10 +253,10 @@
           </div>
 
           <div class="bottle-card">
-            <div class="bottle-wrap" aria-label="今日饮水瓶进度">
+            <div class="bottle-wrap" aria-label="今日饮水瓶进度（可上下滑动）">
               <div class="bottle-cap"></div>
               <div class="bottle-neck"></div>
-              <div class="bottle-body">
+              <div class="bottle-body" id="bottleBody" title="上下滑动调整剩余水量">
                 <div class="bottle-liquid" id="bottleLiquid" style="height:100%;">
                   <div class="bottle-wave"></div>
                 </div>
@@ -269,6 +269,7 @@
                 </div>
                 <div class="bottle-center-text" id="bottleRemainLabel">2500 ml</div>
               </div>
+              <div class="bottle-drag-hint">↕ 上下滑动水位</div>
             </div>
 
             <div class="bottle-info">
@@ -276,9 +277,10 @@
               <div class="bottle-big"><span id="waterRemainText">2500</span><small>ml</small></div>
               <div class="bottle-sub">已喝 <strong id="waterCurrentText">0 ml</strong> / 目标 <span id="waterTargetText">2500</span> ml</div>
               <div class="water-btns" style="margin-top:10px;">
+                <button class="ghost-btn water-add" data-ml="100">+100ml</button>
                 <button class="ghost-btn water-add" data-ml="250">+250ml</button>
                 <button class="ghost-btn water-add" data-ml="500">+500ml</button>
-                <button class="ghost-btn water-add" data-ml="-250">撤销</button>
+                <button class="ghost-btn water-add" data-ml="-100">撤销</button>
               </div>
               <form id="waterCustomForm" class="water-custom-form">
                 <input type="number" id="waterCustomInput" min="10" max="3000" step="10" placeholder="输入喝了多少 ml" />
@@ -742,6 +744,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=28"></script>
+  <script src="app.js?v=29"></script>
 </body>
 </html>

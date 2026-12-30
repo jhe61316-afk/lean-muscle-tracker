@@ -2323,6 +2323,64 @@
       showToast(`💧 喝掉 ${ml} ml，瓶里的水又少了一截！`);
     });
 
+    // Direct touch/mouse vertical dragging on the water bottle (50ml precision)
+    const bottleBody = document.getElementById('bottleBody');
+    if (bottleBody) {
+      let draggingBottle = false;
+      const applyBottlePointer = (clientY, commit) => {
+        const d = getDay(currentDate);
+        const t = getTargets(d);
+        const rect = bottleBody.getBoundingClientRect();
+        const rawRemainRatio = Math.max(0, Math.min(1, (rect.bottom - clientY) / Math.max(1, rect.height)));
+        const step = 50;
+        const remainMl = Math.round((rawRemainRatio * t.water) / step) * step;
+        const clampedRemain = Math.max(0, Math.min(t.water, remainMl));
+        const drank = Math.max(0, t.water - clampedRemain);
+        d.water = drank;
+
+        // Instant zero-lag visual update during drag
+        const pct = (clampedRemain / Math.max(1, t.water)) * 100;
+        const bl = document.getElementById('bottleLiquid');
+        if (bl) {
+          bl.style.height = `${pct}%`;
+          bl.classList.toggle('done', clampedRemain === 0);
+        }
+        const br = document.getElementById('bottleRemainLabel');
+        if (br) br.textContent = clampedRemain === 0 ? '✓ 达标' : `${clampedRemain} ml`;
+        const wr = document.getElementById('waterRemainText');
+        if (wr) {
+          wr.textContent = clampedRemain === 0 ? '已喝完!' : clampedRemain;
+          wr.parentElement.classList.toggle('done', clampedRemain === 0);
+        }
+        document.getElementById('waterCurrentText').textContent = `${drank} ml`;
+
+        if (commit) {
+          saveStore();
+          renderAll();
+          showToast(clampedRemain === 0 ? '🎉 今日饮水目标已达标！' : `💧 已记录喝水 ${drank} ml（还剩 ${clampedRemain} ml）`);
+        }
+      };
+
+      bottleBody.addEventListener('pointerdown', e => {
+        draggingBottle = true;
+        bottleBody.classList.add('dragging');
+        bottleBody.setPointerCapture(e.pointerId);
+        applyBottlePointer(e.clientY, false);
+      });
+      bottleBody.addEventListener('pointermove', e => {
+        if (!draggingBottle) return;
+        applyBottlePointer(e.clientY, false);
+      });
+      const finishDrag = e => {
+        if (!draggingBottle) return;
+        draggingBottle = false;
+        bottleBody.classList.remove('dragging');
+        applyBottlePointer(e.clientY, true);
+      };
+      bottleBody.addEventListener('pointerup', finishDrag);
+      bottleBody.addEventListener('pointercancel', finishDrag);
+    }
+
     document.querySelectorAll('.mode-switch .mode-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const d = getDay(currentDate);
