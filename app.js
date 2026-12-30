@@ -1200,13 +1200,31 @@
     `;
   }
 
+  let activeDemoExId = null;
+
   function openExerciseDemo(ex) {
+    activeDemoExId = ex.id;
     const kind = inferDemoKind(ex);
-    document.getElementById('demoModalTitle').textContent = ex.name;
-    document.getElementById('demoStage').innerHTML = buildDemoSvg(kind);
+    document.getElementById('demoModalTitle').textContent = `${ex.name} · 真人教学`;
     document.getElementById('demoSteps').innerHTML = buildDemoSteps(ex, kind);
-    const q = encodeURIComponent(`${ex.name} 正确动作 教学`);
-    document.getElementById('demoVideoLink').href = `https://search.bilibili.com/all?keyword=${q}`;
+
+    const cleanName = ex.name.replace(/（.*?）|\(.*?\)/g, '').replace(/\s*\/\s*.*/, '').trim();
+    const q = encodeURIComponent(`${cleanName} 正确动作 教学`);
+    const qShort = encodeURIComponent(`${cleanName} 示范`);
+    document.getElementById('demoVideoBili').href = `https://search.bilibili.com/all?keyword=${q}`;
+    document.getElementById('demoVideoDouyin').href = `https://www.douyin.com/search/${qShort}`;
+    document.getElementById('demoVideoXhs').href = `https://www.xiaohongshu.com/search_result?keyword=${q}`;
+
+    if (!store.demoLinks) store.demoLinks = {};
+    const saved = store.demoLinks[ex.id] || '';
+    document.getElementById('demoCustomUrlInput').value = saved;
+    const wrap = document.getElementById('demoCustomLinkWrap');
+    if (saved) {
+      wrap.hidden = false;
+      document.getElementById('demoCustomOpenBtn').href = saved;
+    } else {
+      wrap.hidden = true;
+    }
     document.getElementById('demoModal').hidden = false;
   }
 
@@ -2248,6 +2266,25 @@
     const demoModal = document.getElementById('demoModal');
     document.getElementById('closeDemoModalBtn').addEventListener('click', () => demoModal.hidden = true);
     demoModal.addEventListener('click', e => { if (e.target === demoModal) demoModal.hidden = true; });
+    document.getElementById('demoSaveUrlBtn').addEventListener('click', () => {
+      if (!activeDemoExId) return;
+      const url = document.getElementById('demoCustomUrlInput').value.trim();
+      if (!store.demoLinks) store.demoLinks = {};
+      if (url && /^https?:\/\//i.test(url)) {
+        store.demoLinks[activeDemoExId] = url;
+        document.getElementById('demoCustomOpenBtn').href = url;
+        document.getElementById('demoCustomLinkWrap').hidden = false;
+        saveStore();
+        showToast('已保存你收藏的真人教学链接');
+      } else if (!url) {
+        delete store.demoLinks[activeDemoExId];
+        document.getElementById('demoCustomLinkWrap').hidden = true;
+        saveStore();
+        showToast('已清除自定义链接');
+      } else {
+        showToast('请输入以 http:// 或 https:// 开头的有效链接');
+      }
+    });
 
     document.getElementById('exportDataBtn').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
