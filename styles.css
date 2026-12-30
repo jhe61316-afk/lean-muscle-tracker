@@ -1242,7 +1242,7 @@ html, body {
   .smart-input-row { grid-template-columns: 1fr; }
 }
 
-/* Responsive */
+/* Responsive: Native Mobile App Layout */
 @media (max-width: 900px) {
   .kpi-grid { grid-template-columns: repeat(2, 1fr); }
   .two-col, .meal-slots, .gap-list, .scenario-steps { grid-template-columns: 1fr; }
@@ -1250,12 +1250,84 @@ html, body {
   .custom-food-form button { grid-column: 1 / -1; }
 }
 
-@media (max-width: 640px) {
-  .app-shell { padding: 12px 12px 86px; }
+@media (max-width: 768px) {
+  html, body {
+    font-size: 15px;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
+  }
+
+  .app-shell {
+    padding: calc(10px + env(safe-area-inset-top)) 12px calc(88px + env(safe-area-inset-bottom));
+  }
+
+  .topbar {
+    gap: 10px;
+    padding: 4px 0 12px;
+  }
+
+  .brand-mark { width: 36px; height: 36px; font-size: 18px; }
+  .brand-title { font-size: 17px; }
+  .brand-sub { font-size: 11px; }
+
+  .date-controls {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    padding: 4px 6px;
+  }
+  .date-input { font-size: 14px; text-align: center; flex: 1; }
+
+  .topbar-meta { margin-left: auto; gap: 6px; }
+  .streak-pill { font-size: 12px; padding: 5px 10px; }
+
   .nav-tabs { display: none; }
-  .mobile-nav { display: flex; }
-  .hero-strip { padding: 16px; }
-  .hero-title { font-size: 20px; }
-  .kpi-val { font-size: 22px; }
-  .metrics-form { grid-template-columns: 1fr 1fr; }
+  .mobile-nav {
+    display: flex;
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+  }
+  .m-tab span { font-size: 19px; }
+  .m-tab small { font-size: 11.5px; font-weight: 600; }
+
+  .hero-strip {
+    padding: 16px;
+    gap: 14px;
+  }
+  .hero-title { font-size: 21px; line-height: 1.3; }
+  .hero-desc { font-size: 13px; }
+  .checkin-action {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .checkin-action .primary-btn {
+    flex: 1;
+    padding: 12px 14px;
+    font-size: 15px;
+  }
+
+  .card { padding: 15px; border-radius: 14px; }
+  .card h2 { font-size: 15.5px; }
+  .kpi-card { padding: 13px 14px; }
+  .kpi-val { font-size: 24px; }
+  .kpi-val small { font-size: 12px; }
+
+  .metrics-form { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field input, .select-input, .smart-text-input {
+    font-size: 15px;
+    padding: 11px 12px;
+  }
+
+  .week-strip { gap: 5px; }
+  .week-day { padding: 8px 2px; border-radius: 10px; }
+
+  .sets-grid { grid-template-columns: 1fr; }
+  .set-row { padding: 10px 12px; justify-content: space-between; }
+  .set-input { width: 68px; padding: 7px 6px; font-size: 14px; }
+
+  .quick-food-grid { grid-template-columns: repeat(2, 1fr); }
+  .qf-btn { padding: 11px 10px; }
+
+  .water-row { gap: 8px; }
+  .water-btns { width: 100%; }
+  .water-btns button { flex: 1; padding: 9px 6px; }
 }
