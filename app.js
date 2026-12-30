@@ -981,7 +981,8 @@
               <div class="ex-meta">目标：${ex.target}</div>
               <div class="ex-cue">要点：${ex.cue}</div>
             </div>
-            <div style="display:flex;align-items:center;gap:6px;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+              <button type="button" class="ex-demo-btn" data-exid="${ex.id}">▶ 示范</button>
               <span class="badge ${doneCount === sets.length ? 'green' : 'subtle'}">${doneCount} / ${sets.length} 组</span>
               ${isCustom ? `<button type="button" class="food-del ex-del" data-exid="${ex.id}" title="移除动作">×</button>` : ''}
             </div>
@@ -1029,6 +1030,184 @@
         renderAll();
       });
     });
+
+    list.querySelectorAll('.ex-demo-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ex = exercises.find(item => item.id === btn.dataset.exid);
+        if (ex) openExerciseDemo(ex);
+      });
+    });
+  }
+
+  function inferDemoKind(ex) {
+    const s = `${ex.id || ''} ${ex.name || ''}`;
+    if (/pullup|引体|pulldown|高位下拉/.test(s)) return 'pull';
+    if (/dead_hang|悬垂静挂/.test(s)) return 'hang';
+    if (/hanging_leg|hang_leg|举腿|crunch|卷腹|ab_wheel|健腹轮/.test(s)) return 'core';
+    if (/plank|平板|hollow|死虫|l-sit|静撑/.test(s)) return 'plank';
+    if (/pike|派克|ohp|推举/.test(s)) return 'pike';
+    if (/pushup|俯卧撑|bench|卧推|press|夹胸|fly|dip|臂屈伸/.test(s)) return 'push';
+    if (/bulgarian|分腿蹲|lunge|箭步|弓步/.test(s)) return 'lunge';
+    if (/wall_sit|靠墙静蹲|squat|深蹲|leg_press|倒蹬/.test(s)) return 'squat';
+    if (/swing|摆荡|rdl|硬拉|glute_bridge|臀桥|leg_curl|腿弯举/.test(s)) return 'hinge';
+    if (/row|划船|farmers|农夫行走/.test(s)) return 'row';
+    if (/raise|侧平举|face_pull|面拉|curl|弯举|triceps|下压|calf|提踵/.test(s)) return 'raise';
+    if (/walk|散步|cardio|快走|慢跑|骑行|bear_crawl|熊爬/.test(s)) return 'walk';
+    return 'plank';
+  }
+
+  function buildDemoSvg(kind) {
+    const head = 'fill="#0a0e13" stroke="#38bdf8" stroke-width="3.5"';
+    const bone = 'stroke="#e2e8f0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+    const accent = 'stroke="#22c55e" stroke-width="5" stroke-linecap="round" fill="none"';
+    const bar = 'stroke="#64748b" stroke-width="5" stroke-linecap="round"';
+
+    const map = {
+      pull: `
+        <line x1="50" y1="24" x2="190" y2="24" ${bar}/>
+        <g class="anim-pull">
+          <line x1="88" y1="26" x2="104" y2="68" ${accent}/>
+          <line x1="152" y1="26" x2="136" y2="68" ${accent}/>
+          <circle cx="120" cy="54" r="10" ${head}/>
+          <line x1="120" y1="64" x2="120" y2="112" ${bone}/>
+          <line x1="120" y1="112" x2="106" y2="152" ${bone}/>
+          <line x1="120" y1="112" x2="134" y2="152" ${bone}/>
+        </g>`,
+      hang: `
+        <line x1="50" y1="26" x2="190" y2="26" ${bar}/>
+        <g class="anim-pulse">
+          <line x1="92" y1="28" x2="108" y2="70" ${accent}/>
+          <line x1="148" y1="28" x2="132" y2="70" ${accent}/>
+          <circle cx="120" cy="58" r="10" ${head}/>
+          <line x1="120" y1="68" x2="120" y2="118" ${bone}/>
+          <line x1="120" y1="118" x2="110" y2="160" ${bone}/>
+          <line x1="120" y1="118" x2="130" y2="160" ${bone}/>
+          <text x="120" y="178" text-anchor="middle" fill="#4ade80" font-size="11">沉肩静挂 · 保持呼吸</text>
+        </g>`,
+      push: `
+        <line x1="35" y1="148" x2="205" y2="148" ${bar}/>
+        <g class="anim-push">
+          <circle cx="72" cy="96" r="10" ${head}/>
+          <line x1="82" y1="102" x2="185" y2="142" ${bone}/>
+          <line x1="96" y1="110" x2="96" y2="146" ${accent}/>
+        </g>`,
+      pike: `
+        <line x1="35" y1="150" x2="205" y2="150" ${bar}/>
+        <g class="anim-squat">
+          <circle cx="76" cy="96" r="9" ${head}/>
+          <line x1="86" y1="90" x2="125" y2="54" ${bone}/>
+          <line x1="125" y1="54" x2="178" y2="146" ${bone}/>
+          <line x1="92" y1="96" x2="86" y2="148" ${accent}/>
+        </g>`,
+      squat: `
+        <line x1="45" y1="160" x2="195" y2="160" ${bar}/>
+        <g class="anim-squat">
+          <circle cx="120" cy="48" r="10" ${head}/>
+          <line x1="120" y1="58" x2="120" y2="104" ${bone}/>
+          <line x1="120" y1="68" x2="154" y2="86" ${accent}/>
+          <line x1="120" y1="104" x2="96" y2="132" ${bone}/>
+          <line x1="96" y1="132" x2="102" y2="156" ${bone}/>
+          <line x1="120" y1="104" x2="144" y2="132" ${bone}/>
+          <line x1="144" y1="132" x2="138" y2="156" ${bone}/>
+        </g>`,
+      lunge: `
+        <line x1="35" y1="158" x2="205" y2="158" ${bar}/>
+        <g class="anim-squat">
+          <circle cx="120" cy="48" r="10" ${head}/>
+          <line x1="120" y1="58" x2="116" y2="102" ${bone}/>
+          <line x1="116" y1="102" x2="82" y2="128" ${accent}/>
+          <line x1="82" y1="128" x2="82" y2="156" ${accent}/>
+          <line x1="116" y1="102" x2="154" y2="132" ${bone}/>
+          <line x1="154" y1="132" x2="176" y2="154" ${bone}/>
+        </g>`,
+      hinge: `
+        <line x1="40" y1="160" x2="200" y2="160" ${bar}/>
+        <line x1="110" y1="105" x2="106" y2="158" ${bone}/>
+        <line x1="110" y1="105" x2="128" y2="158" ${bone}/>
+        <g class="anim-hinge">
+          <line x1="110" y1="105" x2="110" y2="62" ${bone}/>
+          <circle cx="110" cy="50" r="10" ${head}/>
+          <line x1="110" y1="68" x2="144" y2="104" ${accent}/>
+        </g>`,
+      core: `
+        <line x1="55" y1="24" x2="185" y2="24" ${bar}/>
+        <line x1="94" y1="26" x2="110" y2="62" ${bone}/>
+        <line x1="146" y1="26" x2="130" y2="62" ${bone}/>
+        <circle cx="120" cy="52" r="9" ${head}/>
+        <line x1="120" y1="61" x2="120" y2="96" ${bone}/>
+        <g class="anim-leglift">
+          <line x1="120" y1="92" x2="120" y2="150" ${accent}/>
+        </g>`,
+      plank: `
+        <line x1="35" y1="144" x2="205" y2="144" ${bar}/>
+        <g class="anim-pulse">
+          <circle cx="66" cy="108" r="9" ${head}/>
+          <line x1="76" y1="112" x2="182" y2="136" ${accent}/>
+          <line x1="88" y1="116" x2="88" y2="142" ${bone}/>
+          <text x="120" y="166" text-anchor="middle" fill="#4ade80" font-size="11">夹臀收腹 · 保持一条直线</text>
+        </g>`,
+      raise: `
+        <line x1="45" y1="162" x2="195" y2="162" ${bar}/>
+        <circle cx="120" cy="48" r="10" ${head}/>
+        <line x1="120" y1="58" x2="120" y2="112" ${bone}/>
+        <line x1="120" y1="112" x2="108" y2="160" ${bone}/>
+        <line x1="120" y1="112" x2="132" y2="160" ${bone}/>
+        <g class="anim-raise-l"><line x1="112" y1="68" x2="104" y2="112" ${accent}/></g>
+        <g class="anim-raise-r"><line x1="128" y1="68" x2="136" y2="112" ${accent}/></g>`,
+      row: `
+        <line x1="35" y1="160" x2="205" y2="160" ${bar}/>
+        <circle cx="120" cy="62" r="10" ${head}/>
+        <line x1="120" y1="72" x2="120" y2="116" ${bone}/>
+        <line x1="120" y1="116" x2="96" y2="156" ${bone}/>
+        <line x1="120" y1="116" x2="142" y2="156" ${bone}/>
+        <g class="anim-row">
+          <line x1="120" y1="80" x2="176" y2="88" ${accent}/>
+          <circle cx="176" cy="88" r="5" fill="#22c55e"/>
+        </g>`,
+      walk: `
+        <line x1="35" y1="158" x2="205" y2="158" ${bar}/>
+        <g class="anim-walk">
+          <circle cx="120" cy="52" r="10" ${head}/>
+          <line x1="120" y1="62" x2="120" y2="108" ${bone}/>
+          <line x1="120" y1="108" x2="98" y2="156" ${accent}/>
+          <line x1="120" y1="108" x2="142" y2="156" ${bone}/>
+        </g>`
+    };
+    const body = map[kind] || map.plank;
+    return `<svg viewBox="0 0 240 185" aria-label="动作动态示意">${body}</svg><div class="demo-caption">绿色线条为核心发力轨迹（循环演示）</div>`;
+  }
+
+  function buildDemoSteps(ex, kind) {
+    const tips = {
+      pull: ['起始姿势：双手略宽于肩握杠，先主动沉肩激活背部。', '发力轨迹：想象手肘往腰两侧下方拉，胸口靠近杠面。', '呼吸与避坑：上拉呼气、慢放 2–3 秒吸气，不耸肩不甩腰。'],
+      hang: ['起始姿势：双手握稳单杠，双脚离地自然垂落。', '发力轨迹：肩胛骨下沉收紧与放松交替，全程拉长脊柱。', '呼吸与避坑：保持均匀深呼吸，不要憋气或晃动。'],
+      push: ['起始姿势：核心夹紧呈一条直线，双手略宽于肩。', '发力轨迹：肘部呈约 45° 斜向后下方放，贴近地面后推起。', '呼吸与避坑：下放吸气 2 秒、推起呼气，严禁塌腰撅屁股。'],
+      pike: ['起始姿势：臀部高抬成倒 V 字，头顶正对双手前方地面。', '发力轨迹：屈肘斜向前下方落头，推回时用三角肌发力。', '呼吸与避坑：腰背保持挺直，动作幅度宁稳勿快。'],
+      squat: ['起始姿势：双脚略宽于肩、脚尖微外展，胸口挺直。', '发力轨迹：臀部向后下方坐，膝盖顺着脚尖方向外展。', '呼吸与避坑：下蹲吸气、站起呼气，脚跟全程踩实地面。'],
+      lunge: ['起始姿势：前脚踩稳，躯干保持微微前倾并收紧核心。', '发力轨迹：垂直下沉至前侧大腿接近平行地面后蹬起。', '呼吸与避坑：膝盖不要内扣，慢下快起控制平衡。'],
+      hinge: ['起始姿势：双脚与肩同宽，微屈膝锁住腰背平直。', '发力轨迹：臀部用力向后推（屈髋），再靠夹臀爆发站直。', '呼吸与避坑：全程用臀腿后侧发力，绝不弯腰弓背硬拉。'],
+      core: ['起始姿势：双手握稳支撑，肩部下沉控制身体不荡。', '发力轨迹：卷动骨盆向上抬起，感受下腹用力收缩。', '呼吸与避坑：向上呼气、慢放吸气，不要靠惯性甩腿。'],
+      plank: ['起始姿势：肘尖在肩膀正下方，从头到脚踝连成直线。', '发力轨迹：静态用力夹臀收腹，想象手肘向脚尖方向暗拉。', '呼吸与避坑：保持短促均匀呼吸，腰一酸塌马上停组。'],
+      raise: ['起始姿势：挺胸沉肩站稳，大臂轻贴身体或微屈肘。', '发力轨迹：专注目标小肌群发力抬/拉至顶峰停顿 1 秒。', '呼吸与避坑：宁轻勿甩，下放阶段控制 2 秒最出线条。'],
+      row: ['起始姿势：脊柱中立挺胸，双肩保持下沉不耸起。', '发力轨迹：手肘贴身向后拉，顶峰用力夹紧两侧肩胛骨。', '呼吸与避坑：拉回呼气、前伸吸气，不要用后仰惯性借力。'],
+      walk: ['起始姿势：抬头目视前方，肩部放松自然摆臂。', '发力轨迹：步幅均匀平稳，维持可轻松说话的心率区间。', '呼吸与避坑：全程鼻子/深呼吸节奏稳定，结束后拉伸。']
+    };
+    const [s1, s2, s3] = tips[kind] || tips.plank;
+    return `
+      <div class="demo-step"><strong>① 起始</strong>${s1.replace(/^起始姿势：/, '')}</div>
+      <div class="demo-step"><strong>② 轨迹</strong>${ex.cue || s2.replace(/^发力轨迹：/, '')}</div>
+      <div class="demo-step"><strong>③ 呼吸/避坑</strong>${s3.replace(/^呼吸与避坑：/, '')}</div>
+    `;
+  }
+
+  function openExerciseDemo(ex) {
+    const kind = inferDemoKind(ex);
+    document.getElementById('demoModalTitle').textContent = ex.name;
+    document.getElementById('demoStage').innerHTML = buildDemoSvg(kind);
+    document.getElementById('demoSteps').innerHTML = buildDemoSteps(ex, kind);
+    const q = encodeURIComponent(`${ex.name} 正确动作 教学`);
+    document.getElementById('demoVideoLink').href = `https://search.bilibili.com/all?keyword=${q}`;
+    document.getElementById('demoModal').hidden = false;
   }
 
   function renderDiet() {
@@ -2064,6 +2243,11 @@
     const photoModal = document.getElementById('photoModal');
     document.getElementById('closePhotoModalBtn').addEventListener('click', () => photoModal.hidden = true);
     photoModal.addEventListener('click', e => { if (e.target === photoModal) photoModal.hidden = true; });
+
+    // Exercise demo modal
+    const demoModal = document.getElementById('demoModal');
+    document.getElementById('closeDemoModalBtn').addEventListener('click', () => demoModal.hidden = true);
+    demoModal.addEventListener('click', e => { if (e.target === demoModal) demoModal.hidden = true; });
 
     document.getElementById('exportDataBtn').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });

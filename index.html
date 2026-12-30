@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>薄肌打卡台 · 190cm / 40岁 专属训练与饮食助手</title>
-  <link rel="stylesheet" href="styles.css?v=15" />
+  <link rel="stylesheet" href="styles.css?v=17" />
 </head>
 <body>
   <div class="app-shell">
@@ -606,6 +606,21 @@
     </div>
   </div>
 
+  <!-- Exercise Animated Demo Modal -->
+  <div class="modal-backdrop" id="demoModal" hidden>
+    <div class="modal demo-modal">
+      <div class="modal-head">
+        <h3 id="demoModalTitle">动作示范</h3>
+        <button class="icon-btn" id="closeDemoModalBtn">✕</button>
+      </div>
+      <div class="demo-stage" id="demoStage"></div>
+      <div class="demo-steps" id="demoSteps"></div>
+      <a class="ghost-btn demo-video-link" id="demoVideoLink" href="#" target="_blank" rel="noopener noreferrer">
+        ▶ 去 B 站看真人慢动作教学 ↗
+      </a>
+    </div>
+  </div>
+
   <!-- Photo Lightbox Modal -->
   <div class="modal-backdrop" id="photoModal" hidden>
     <div class="modal photo-modal">
@@ -619,6 +634,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=17"></script>
 </body>
 </html>
