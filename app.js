@@ -1247,9 +1247,16 @@
               <div class="set-row ${s.done ? 'done' : ''}">
                 <input type="checkbox" class="set-check" data-ex="${ex.id}" data-idx="${idx}" ${s.done ? 'checked' : ''} />
                 <span class="set-label">第 ${idx + 1} 组</span>
-                <input type="text" class="set-input" data-ex="${ex.id}" data-idx="${idx}" data-field="weight" value="${s.weight}" title="负重(kg)" />
-                <span style="color:var(--text-dim);font-size:11px;">×</span>
-                <input type="text" class="set-input" data-ex="${ex.id}" data-idx="${idx}" data-field="reps" value="${s.reps}" title="次数/时长" />
+                <label class="set-field">
+                  <span class="set-unit">负重</span>
+                  <input type="text" class="set-input" data-ex="${ex.id}" data-idx="${idx}" data-field="weight" value="${s.weight}" placeholder="自重/kg" />
+                  <span class="set-suffix">kg</span>
+                </label>
+                <span class="set-times">×</span>
+                <label class="set-field">
+                  <span class="set-unit">次数</span>
+                  <input type="text" class="set-input" data-ex="${ex.id}" data-idx="${idx}" data-field="reps" value="${s.reps}" placeholder="次数/秒" />
+                </label>
               </div>
             `).join('')}
           </div>
