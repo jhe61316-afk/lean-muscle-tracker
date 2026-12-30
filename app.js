@@ -64,6 +64,11 @@
     0: 'rest'       // Sun
   };
 
+  const WORKOUT_MODES = {
+    bodyweight: ['strengthA', 'strengthB', 'cardio', 'rest'],
+    gym: ['gymChest', 'gymBack', 'gymShoulders', 'gymLegs', 'gymCore', 'cardio']
+  };
+
   const WORKOUTS = {
     strengthA: {
       label: '力量 A',
@@ -217,6 +222,65 @@
           sets: 1,
           cue: '睡不够皮质醇升高，腰腹最难收'
         }
+      ]
+    },
+    // --- Gym body-part plans (minimal & high-ROI for 190cm / 40yo lean muscle) ---
+    gymChest: {
+      label: '胸+三头',
+      mode: 'gym',
+      title: '健身房 · 胸 + 三头（饱满上胸轮廓）',
+      desc: '组间休息 90–120 秒，控制离心下放 2 秒，不耸肩',
+      exercises: [
+        { id: 'gym_incline_db', name: '上斜哑铃卧推', target: '4 组 × 8–12 次', defaultWeight: '20', defaultReps: '10', sets: 4, cue: '30° 凳面最练上胸，薄肌穿 T 恤更挺拔' },
+        { id: 'gym_chest_press', name: '器械/杠铃平板卧推', target: '3 组 × 8–10 次', defaultWeight: '50', defaultReps: '10', sets: 3, cue: '沉肩收肩胛，控制轨迹不弹胸' },
+        { id: 'gym_cable_fly', name: '龙门架/蝴蝶机夹胸', target: '3 组 × 12–15 次', defaultWeight: '25', defaultReps: '12', sets: 3, cue: '顶峰挤压 1 秒，拉开胸肌中缝线条' },
+        { id: 'gym_triceps_rope', name: '绳索下压（三头）', target: '3 组 × 12–15 次', defaultWeight: '20', defaultReps: '12', sets: 3, cue: '肘部贴紧身体，底部向外拨开' }
+      ]
+    },
+    gymBack: {
+      label: '背+二头',
+      mode: 'gym',
+      title: '健身房 · 背 + 二头（倒三角宽度）',
+      desc: '利用你强项引体开场，再用器械补厚背部细节',
+      exercises: [
+        { id: 'gym_pullup', name: '负重引体向上', target: '4 组 × 6–10 次', defaultWeight: '+7.5', defaultReps: '8', sets: 4, cue: '保留你的王牌动作，稳做 10 次再加重' },
+        { id: 'gym_lat_pulldown', name: '高位下拉（对握/宽握）', target: '3 组 × 10–12 次', defaultWeight: '50', defaultReps: '10', sets: 3, cue: '拉到上胸，手肘向下插而非后甩' },
+        { id: 'gym_seated_row', name: '坐姿绳索划船', target: '3 组 × 10–12 次', defaultWeight: '45', defaultReps: '10', sets: 3, cue: '背打直不晃腰，挤压肩胛骨 1 秒' },
+        { id: 'gym_db_curl', name: '哑铃弯举（二头）', target: '3 组 × 10–12 次', defaultWeight: '10', defaultReps: '12', sets: 3, cue: '大臂贴身不借力，慢下 2 秒' }
+      ]
+    },
+    gymShoulders: {
+      label: '肩部',
+      mode: 'gym',
+      title: '健身房 · 肩部（撑宽肩架核心）',
+      desc: '190cm 薄肌最加分部位：中束 + 后束优先',
+      exercises: [
+        { id: 'gym_ohp_db', name: '坐姿哑铃推举', target: '4 组 × 8–12 次', defaultWeight: '14', defaultReps: '10', sets: 4, cue: '手肘略微向前收，保护肩袖' },
+        { id: 'gym_lat_raise', name: '哑铃/龙门架侧平举', target: '4 组 × 12–15 次', defaultWeight: '7.5', defaultReps: '15', sets: 4, cue: '轻量高质不耸肩，手肘高于手腕' },
+        { id: 'gym_face_pull', name: '绳索面拉 / 蝴蝶机反向飞鸟', target: '3 组 × 15 次', defaultWeight: '20', defaultReps: '15', sets: 3, cue: '强化后束和肩袖，圆肩驼背克星' }
+      ]
+    },
+    gymLegs: {
+      label: '腿臀',
+      mode: 'gym',
+      title: '健身房 · 腿臀（保代谢 + 护腰膝）',
+      desc: '大高个优先选固定器械/分腿蹲，压力更小更安全',
+      exercises: [
+        { id: 'gym_leg_press', name: '倒蹬机 / 哈克深蹲', target: '4 组 × 10–12 次', defaultWeight: '80', defaultReps: '10', sets: 4, cue: '腰背紧贴靠垫，膝盖不锁死' },
+        { id: 'gym_rdl', name: '哑铃罗马尼亚硬拉', target: '3 组 × 10–12 次', defaultWeight: '16', defaultReps: '10', sets: 3, cue: '屈髋后推臀部，感受大腿后侧拉伸' },
+        { id: 'gym_leg_curl', name: '坐姿/俯卧腿弯举', target: '3 组 × 12–15 次', defaultWeight: '30', defaultReps: '12', sets: 3, cue: '顶峰停 1 秒，补齐腿后侧力量' },
+        { id: 'gym_calf_raise', name: '站姿/坐姿提踵', target: '3 组 × 15 次', defaultWeight: '40', defaultReps: '15', sets: 3, cue: '底部拉伸充分，慢起慢放' }
+      ]
+    },
+    gymCore: {
+      label: '核心/腹',
+      mode: 'gym',
+      title: '健身房 · 核心 / 腹肌（雕刻线条）',
+      desc: '可单独练，也可任意力量日后挑 2 个收尾',
+      exercises: [
+        { id: 'gym_hang_leg', name: '悬垂直腿 / 屈膝举腿', target: '4 组 × 10–15 次', defaultWeight: '自重', defaultReps: '12', sets: 4, cue: '卷骨盆向上，下落不荡秋千' },
+        { id: 'gym_cable_crunch', name: '龙门架跪姿卷腹', target: '3 组 × 12–15 次', defaultWeight: '25', defaultReps: '12', sets: 3, cue: '用腹肌发力卷胸口向膝盖' },
+        { id: 'gym_ab_wheel', name: '健腹轮 / 平板支撑', target: '3 组 × 10–15 次', defaultWeight: '自重', defaultReps: '12', sets: 3, cue: '全程夹臀收腹，绝不塌腰' }
       ]
     }
   };
@@ -501,8 +565,16 @@
     const day = store.days[dateStr];
     if (!day.foods) day.foods = { meal1: [], snack: [], meal2: [], extra: [] };
     if (!day.sets) day.sets = {};
+    if (!day.customExercises) day.customExercises = [];
     if (!day.workoutType) day.workoutType = defaultTypeForDate(dateStr);
+    if (!day.workoutMode) day.workoutMode = WORKOUTS[day.workoutType]?.mode === 'gym' ? 'gym' : 'bodyweight';
     return day;
+  }
+
+  function getDayExercises(day) {
+    const w = WORKOUTS[day.workoutType] || WORKOUTS.rest;
+    const custom = (day.customExercises || []).filter(c => !c.type || c.type === day.workoutType);
+    return [...w.exercises, ...custom];
   }
 
   function ensureExerciseSets(day, ex) {
@@ -518,7 +590,7 @@
   }
 
   function getTargets(day) {
-    const isStrength = day.workoutType === 'strengthA' || day.workoutType === 'strengthB';
+    const isStrength = ['strengthA', 'strengthB', 'gymChest', 'gymBack', 'gymShoulders', 'gymLegs'].includes(day.workoutType);
     return {
       cal: isStrength ? Number(store.settings.calTrain) : Number(store.settings.calRest),
       protein: Number(store.settings.protein),
@@ -552,17 +624,18 @@
 
   function calcWorkoutStats(day) {
     const w = WORKOUTS[day.workoutType] || WORKOUTS.rest;
+    const exercises = getDayExercises(day);
     let totalSets = 0;
     let doneSets = 0;
     const missingExercises = [];
-    w.exercises.forEach(ex => {
+    exercises.forEach(ex => {
       const sets = ensureExerciseSets(day, ex);
       totalSets += sets.length;
       const d = sets.filter(s => s.done).length;
       doneSets += d;
       if (d < sets.length) missingExercises.push(`${ex.name} (还差 ${sets.length - d} 组)`);
     });
-    return { totalSets, doneSets, missingExercises, workout: w };
+    return { totalSets, doneSets, missingExercises, workout: w, exercises };
   }
 
   function calcCompletion(day) {
@@ -838,18 +911,42 @@
 
   function renderWorkout() {
     const day = getDay(currentDate);
+    const mode = day.workoutMode === 'gym' ? 'gym' : 'bodyweight';
+    const modeKeys = WORKOUT_MODES[mode];
+    if (!modeKeys.includes(day.workoutType)) {
+      day.workoutType = modeKeys[0];
+    }
     const w = WORKOUTS[day.workoutType] || WORKOUTS.rest;
+    const exercises = getDayExercises(day);
+
     document.getElementById('workoutTitle').textContent = w.title;
     document.getElementById('workoutDesc').textContent = w.desc;
 
-    document.querySelectorAll('#workoutTypePills .pill-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.type === day.workoutType);
+    document.querySelectorAll('.mode-switch .mode-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mode === mode);
+    });
+
+    const pillBox = document.getElementById('workoutTypePills');
+    pillBox.innerHTML = modeKeys.map(type => `
+      <button type="button" class="pill-btn ${type === day.workoutType ? 'active' : ''}" data-type="${type}">
+        ${WORKOUTS[type].label}
+      </button>
+    `).join('');
+    pillBox.querySelectorAll('.pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const d = getDay(currentDate);
+        d.workoutType = btn.dataset.type;
+        saveStore();
+        renderAll();
+        showToast(`今日已切换为：${WORKOUTS[btn.dataset.type].label}`);
+      });
     });
 
     const list = document.getElementById('exerciseList');
-    list.innerHTML = w.exercises.map(ex => {
+    list.innerHTML = exercises.map(ex => {
       const sets = ensureExerciseSets(day, ex);
       const doneCount = sets.filter(s => s.done).length;
+      const isCustom = ex.isCustom;
       return `
         <div class="exercise-card">
           <div class="ex-head">
@@ -858,7 +955,10 @@
               <div class="ex-meta">目标：${ex.target}</div>
               <div class="ex-cue">要点：${ex.cue}</div>
             </div>
-            <span class="badge ${doneCount === sets.length ? 'green' : 'subtle'}">${doneCount} / ${sets.length} 组</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="badge ${doneCount === sets.length ? 'green' : 'subtle'}">${doneCount} / ${sets.length} 组</span>
+              ${isCustom ? `<button type="button" class="food-del ex-del" data-exid="${ex.id}" title="移除动作">×</button>` : ''}
+            </div>
           </div>
           <div class="sets-grid">
             ${sets.map((s, idx) => `
@@ -891,6 +991,16 @@
         d.sets[inp.dataset.ex][Number(inp.dataset.idx)][inp.dataset.field] = inp.value;
         saveStore();
         renderProgress();
+      });
+    });
+
+    list.querySelectorAll('.ex-del').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const d = getDay(currentDate);
+        d.customExercises = (d.customExercises || []).filter(c => c.id !== btn.dataset.exid);
+        delete d.sets[btn.dataset.exid];
+        saveStore();
+        renderAll();
       });
     });
   }
@@ -1671,14 +1781,43 @@
       });
     });
 
-    document.querySelectorAll('#workoutTypePills .pill-btn').forEach(btn => {
+    document.querySelectorAll('.mode-switch .mode-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const d = getDay(currentDate);
-        d.workoutType = btn.dataset.type;
+        d.workoutMode = btn.dataset.mode;
+        const allowed = WORKOUT_MODES[d.workoutMode];
+        if (!allowed.includes(d.workoutType)) d.workoutType = allowed[0];
         saveStore();
         renderAll();
-        showToast(`今日已切换为：${WORKOUTS[btn.dataset.type].label}`);
+        showToast(d.workoutMode === 'gym' ? '已切换至：🏋️ 健身房模式' : '已切换至：🏠 徒手 / 居家模式');
       });
+    });
+
+    document.getElementById('customExForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('ceName').value.trim();
+      const sets = Math.min(10, Math.max(1, Number(document.getElementById('ceSets').value) || 3));
+      const reps = document.getElementById('ceReps').value.trim() || '10-12';
+      if (!name) return;
+      const d = getDay(currentDate);
+      if (!d.customExercises) d.customExercises = [];
+      d.customExercises.push({
+        id: `custom_${Date.now()}`,
+        type: d.workoutType,
+        isCustom: true,
+        name,
+        target: `${sets} 组 × ${reps} 次`,
+        defaultWeight: '自选',
+        defaultReps: reps,
+        sets,
+        cue: '自定义动作，控制好发力节奏'
+      });
+      saveStore();
+      e.target.reset();
+      document.getElementById('ceSets').value = 3;
+      document.getElementById('ceReps').value = '10-12';
+      renderAll();
+      showToast(`已添加动作：${name}`);
     });
 
     // Body metrics autosave

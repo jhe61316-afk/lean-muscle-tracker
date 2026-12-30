@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>薄肌打卡台 · 190cm / 40岁 专属训练与饮食助手</title>
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=14" />
 </head>
 <body>
   <div class="app-shell">
@@ -184,21 +184,22 @@
       <!-- TAB 2: WORKOUT -->
       <section id="tab-workout" class="tab-panel">
         <div class="card workout-top-card">
+          <div class="mode-switch" role="tablist" aria-label="训练场地模式">
+            <button type="button" class="mode-btn active" data-mode="bodyweight">🏠 徒手 / 居家</button>
+            <button type="button" class="mode-btn" data-mode="gym">🏋️ 健身房</button>
+          </div>
+
           <div class="card-header wrap">
             <div>
               <h2 id="workoutTitle">力量 A（负重拉 / 推 / 肩 / 腿 / 腹）</h2>
               <p class="card-sub" id="workoutDesc">组间休息 90–120 秒，每组距力竭保留 1 次；下放慢 2–3 秒</p>
             </div>
-            <div class="workout-type-pills" id="workoutTypePills">
-              <button class="pill-btn" data-type="strengthA">力量 A</button>
-              <button class="pill-btn" data-type="strengthB">力量 B</button>
-              <button class="pill-btn" data-type="cardio">有氧+步数</button>
-              <button class="pill-btn" data-type="rest">休息/拉伸</button>
-            </div>
           </div>
 
+          <div class="workout-type-pills" id="workoutTypePills"></div>
+
           <!-- Rest Timer -->
-          <div class="timer-bar">
+          <div class="timer-bar" style="margin-top:12px;">
             <div class="timer-left">
               <span class="timer-label">组间休息计时</span>
               <strong class="timer-display" id="timerDisplay">01:30</strong>
@@ -214,6 +215,16 @@
         </div>
 
         <div id="exerciseList" class="exercise-list"></div>
+
+        <details class="card add-ex-details">
+          <summary>+ 给今天临时加一个动作</summary>
+          <form id="customExForm" class="custom-ex-form">
+            <input type="text" id="ceName" placeholder="动作名称，如：龙门架绳索下压" required />
+            <input type="number" id="ceSets" min="1" max="10" value="3" placeholder="组数" title="组数" />
+            <input type="text" id="ceReps" value="10-12" placeholder="次数，如 10-12" />
+            <button type="submit" class="primary-btn small">添加</button>
+          </form>
+        </details>
 
         <div class="card tips-card">
           <h3>40 岁 / 190cm 大高个训练提示</h3>
@@ -608,6 +619,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>
