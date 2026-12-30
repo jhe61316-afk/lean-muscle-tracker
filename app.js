@@ -320,7 +320,7 @@
         { label: '+ 水煮蛋', food: { name: '水煮全蛋 1个', cal: 72, protein: 6.3, carb: 0.5, fat: 4.8 } },
         { label: '+ 希腊酸奶', food: { name: '无糖希腊酸奶 200g', cal: 140, protein: 18, carb: 8, fat: 4 } },
         { label: '+ 普通酸奶', food: { name: '普通风味酸奶 150g', cal: 135, protein: 4.5, carb: 19, fat: 4 } },
-        { label: '+ Nutri-Brex 3块', food: { name: 'Nutri-Brex 3块 (45g)', cal: 160, protein: 5.5, carb: 30, fat: 0.6 } },
+        { label: '+ Nutri-Brex 1块', food: { name: 'Nutri-Brex 1块 (15g)', cal: 53, protein: 1.8, carb: 10, fat: 0.2 } },
         { label: '+ 蛋白粉1勺', food: { name: '乳清蛋白粉 1勺', cal: 120, protein: 24, carb: 2, fat: 1.5 } }
       ]
     },
@@ -360,8 +360,7 @@
   ];
 
   const QUICK_FOODS = [
-    { name: 'Nutri-Brex 3块 (45g)', cal: 160, protein: 5.5, carb: 30, fat: 0.6 },
-    { name: 'Nutri-Brex 2块 (30g)', cal: 107, protein: 3.7, carb: 20, fat: 0.4 },
+    { name: 'Nutri-Brex 1块 (15g)', cal: 53, protein: 1.8, carb: 10, fat: 0.2 },
     { name: '无糖希腊酸奶 200g', cal: 140, protein: 18, carb: 8, fat: 4 },
     { name: '普通风味酸奶 150g', cal: 135, protein: 4.5, carb: 19, fat: 4 },
     { name: '水煮全蛋 1个', cal: 72, protein: 6.3, carb: 0.5, fat: 4.8 },
@@ -384,9 +383,7 @@
 
   // Built-in branded food lookup library (works offline without any API key)
   const BRAND_FOODS = [
-    { brand: 'Sanitarium', name: 'Nutri-Brex 无添加糖全麦脆片', weight: '2块 (30g)', cal: 107, protein: 3.7, carb: 20.1, fat: 0.4, kw: 'nutri brex weet bix 麦片 全麦' },
-    { brand: 'Sanitarium', name: 'Nutri-Brex 无添加糖全麦脆片', weight: '3块 (45g)', cal: 160, protein: 5.5, carb: 30.2, fat: 0.6, kw: 'nutri brex weet bix 麦片 全麦' },
-    { brand: 'Sanitarium', name: 'Nutri-Brex 无添加糖全麦脆片', weight: '4块 (60g)', cal: 214, protein: 7.4, carb: 40.2, fat: 0.8, kw: 'nutri brex weet bix 麦片 全麦' },
+    { brand: 'Sanitarium', name: 'Nutri-Brex 无添加糖全麦脆片', weight: '1块 (15g)', cal: 53, protein: 1.8, carb: 10, fat: 0.2, kw: 'nutri brex weet bix 麦片 全麦' },
     { brand: '光明如实', name: '如实纯净发酵乳（不加糖）', weight: '1杯 (135g)', cal: 103, protein: 5.5, carb: 7.6, fat: 5.5, kw: '光明 如实 酸奶 无糖' },
     { brand: '简爱', name: '简爱 0%蔗糖酸奶', weight: '1杯 (135g)', cal: 95, protein: 5.4, carb: 7.2, fat: 4.8, kw: '简爱 无糖 0蔗糖 酸奶' },
     { brand: '达能 Oikos', name: 'Oikos 无糖希腊酸奶', weight: '1杯 (150g)', cal: 100, protein: 15, carb: 5, fat: 0, kw: 'oikos 希腊酸奶 高蛋白 无糖' },
