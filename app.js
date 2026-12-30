@@ -1243,22 +1243,35 @@
             </div>
           </div>
           <div class="sets-grid">
-            ${sets.map((s, idx) => `
-              <div class="set-row ${s.done ? 'done' : ''}">
-                <input type="checkbox" class="set-check" data-ex="${ex.id}" data-idx="${idx}" ${s.done ? 'checked' : ''} />
-                <span class="set-label">第 ${idx + 1} 组</span>
-                <label class="set-field">
-                  <span class="set-unit">负重</span>
-                  <input type="text" class="set-input" data-ex="${ex.id}" data-idx="${idx}" data-field="weight" value="${s.weight}" placeholder="自重/kg" />
-                  <span class="set-suffix">kg</span>
-                </label>
-                <span class="set-times">×</span>
-                <label class="set-field">
-                  <span class="set-unit">次数</span>
-                  <input type="text" class="set-input" data-ex="${ex.id}" data-idx="${idx}" data-field="reps" value="${s.reps}" placeholder="次数/秒" />
-                </label>
-              </div>
-            `).join('')}
+            ${sets.map((s, idx) => {
+              const weightOpts = ['自重', '+2.5', '+5', '+7.5', '+10', '+12.5', '+15', '+17.5', '+20', '+25', '5', '7.5', '10', '12', '14', '16', '18', '20', '25', '30', '35', '40', '45', '50', '60', '70', '80', '90', '100', '轻松', '日常', '放松', '恢复', '自选'];
+              const curW = String(s.weight ?? '自重');
+              if (!weightOpts.includes(curW)) weightOpts.unshift(curW);
+
+              const repsOpts = ['3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '18', '20', '25', '30', '20s', '30s', '35s', '40s', '45s', '50s', '60s', '10分', '20分', '30分', '45分', '7.5h', '8000', '10000'];
+              const curR = String(s.reps ?? '10');
+              if (!repsOpts.includes(curR)) repsOpts.unshift(curR);
+
+              return `
+                <div class="set-row ${s.done ? 'done' : ''}">
+                  <input type="checkbox" class="set-check" data-ex="${ex.id}" data-idx="${idx}" ${s.done ? 'checked' : ''} />
+                  <span class="set-label">第 ${idx + 1} 组</span>
+                  <label class="set-field">
+                    <span class="set-unit">负重</span>
+                    <select class="set-input" data-ex="${ex.id}" data-idx="${idx}" data-field="weight" aria-label="负重">
+                      ${weightOpts.map(opt => `<option value="${opt}" ${opt === curW ? 'selected' : ''}>${opt}</option>`).join('')}
+                    </select>
+                  </label>
+                  <span class="set-times">×</span>
+                  <label class="set-field">
+                    <span class="set-unit">次数</span>
+                    <select class="set-input" data-ex="${ex.id}" data-idx="${idx}" data-field="reps" aria-label="次数或时长">
+                      ${repsOpts.map(opt => `<option value="${opt}" ${opt === curR ? 'selected' : ''}>${opt}</option>`).join('')}
+                    </select>
+                  </label>
+                </div>
+              `;
+            }).join('')}
           </div>
         </div>
       `;

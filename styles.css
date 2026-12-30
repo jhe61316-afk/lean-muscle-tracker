@@ -824,15 +824,19 @@ html, body {
 }
 
 .set-input {
-  width: 62px;
-  background: rgba(10, 14, 19, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  min-width: 60px;
+  background: rgba(10, 14, 19, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 999px;
-  padding: 5px 8px;
+  padding: 5px 10px;
   color: var(--text);
   font-size: 13px;
+  font-weight: 600;
   text-align: center;
+  text-align-last: center;
   outline: none;
+  cursor: pointer;
+  color-scheme: dark;
   transition: border-color 0.15s ease;
 }
 
@@ -866,12 +870,13 @@ html, body {
 
 @media (max-width: 768px) {
   .set-row {
-    gap: 6px;
+    gap: 5px;
     padding: 8px 10px;
   }
   .set-input {
-    width: 52px;
-    padding: 5px 5px;
+    min-width: 56px;
+    max-width: 74px;
+    padding: 5px 6px;
     font-size: 12.5px;
   }
   .set-label {
