@@ -317,11 +317,11 @@
       title: '第一餐（早餐）',
       target: '目标：45–50 g 蛋白 · ~550 kcal',
       quick: [
-        { label: '+ 水煮蛋', food: { name: '水煮全蛋 1个', cal: 72, protein: 6.3, carb: 0.5, fat: 4.8 } },
-        { label: '+ 希腊酸奶', food: { name: '无糖希腊酸奶 200g', cal: 140, protein: 18, carb: 8, fat: 4 } },
-        { label: '+ 普通酸奶', food: { name: '普通风味酸奶 150g', cal: 135, protein: 4.5, carb: 19, fat: 4 } },
-        { label: '+ Nutri-Brex 1块', food: { name: 'Nutri-Brex 1块 (15g)', cal: 53, protein: 1.8, carb: 10, fat: 0.2 } },
-        { label: '+ 蛋白粉1勺', food: { name: '乳清蛋白粉 1勺', cal: 120, protein: 24, carb: 2, fat: 1.5 } }
+        { label: '+ 水煮蛋', food: { name: '水煮蛋', cal: 72, protein: 6.3, carb: 0.5, fat: 4.8 } },
+        { label: '+ 希腊酸奶', food: { name: '无糖希腊酸奶', cal: 140, protein: 18, carb: 8, fat: 4 } },
+        { label: '+ 普通酸奶', food: { name: '普通风味酸奶', cal: 135, protein: 4.5, carb: 19, fat: 4 } },
+        { label: '+ Nutri-Brex', food: { name: 'Nutri-Brex', cal: 53, protein: 1.8, carb: 10, fat: 0.2 } },
+        { label: '+ 蛋白粉', food: { name: '乳清蛋白粉', cal: 120, protein: 24, carb: 2, fat: 1.5 } }
       ]
     },
     {
@@ -329,10 +329,10 @@
       title: '下午加餐（30 秒补给）',
       target: '目标：30–35 g 蛋白 · ~250–300 kcal',
       quick: [
-        { label: '+ 蛋白粉1勺', food: { name: '乳清蛋白粉 1勺', cal: 120, protein: 24, carb: 2, fat: 1.5 } },
-        { label: '+ 希腊酸奶', food: { name: '无糖希腊酸奶 200g', cal: 140, protein: 18, carb: 8, fat: 4 } },
-        { label: '+ 水果1个', food: { name: '水果1个(苹果/橙子)', cal: 85, protein: 0.5, carb: 22, fat: 0.3 } },
-        { label: '+ 坚果15g', food: { name: '坚果一小把 15g', cal: 95, protein: 3, carb: 3, fat: 8.5 } }
+        { label: '+ 蛋白粉', food: { name: '乳清蛋白粉', cal: 120, protein: 24, carb: 2, fat: 1.5 } },
+        { label: '+ 希腊酸奶', food: { name: '无糖希腊酸奶', cal: 140, protein: 18, carb: 8, fat: 4 } },
+        { label: '+ 水果', food: { name: '水果', cal: 85, protein: 0.5, carb: 22, fat: 0.3 } },
+        { label: '+ 坚果', food: { name: '坚果', cal: 95, protein: 3, carb: 3, fat: 8.5 } }
       ]
     },
     {
@@ -340,11 +340,11 @@
       title: '第二餐（晚餐）',
       target: '目标：60–70 g 蛋白 · ~900–1000 kcal',
       quick: [
-        { label: '+ 鸡胸200g', food: { name: '鸡胸肉 200g(熟)', cal: 330, protein: 62, carb: 0, fat: 7 } },
-        { label: '+ 瘦牛肉200g', food: { name: '瘦牛肉 200g(熟)', cal: 360, protein: 54, carb: 0, fat: 15 } },
-        { label: '+ 虾/鱼250g', food: { name: '虾仁/鱼肉 250g(熟)', cal: 270, protein: 55, carb: 1, fat: 4 } },
-        { label: '+ 米饭1碗', food: { name: '米饭 1碗(150g熟)', cal: 175, protein: 4, carb: 39, fat: 0.5 } },
-        { label: '+ 蔬菜1盘', food: { name: '炒蔬菜一大盘(少油)', cal: 110, protein: 4, carb: 10, fat: 6 } }
+        { label: '+ 鸡胸肉', food: { name: '鸡胸肉', cal: 330, protein: 62, carb: 0, fat: 7 } },
+        { label: '+ 瘦牛肉', food: { name: '瘦牛肉', cal: 360, protein: 54, carb: 0, fat: 15 } },
+        { label: '+ 虾/鱼', food: { name: '虾仁/鱼肉', cal: 270, protein: 55, carb: 1, fat: 4 } },
+        { label: '+ 米饭', food: { name: '米饭', cal: 175, protein: 4, carb: 39, fat: 0.5 } },
+        { label: '+ 蔬菜', food: { name: '炒蔬菜', cal: 110, protein: 4, carb: 10, fat: 6 } }
       ]
     },
     {
@@ -352,33 +352,33 @@
       title: '应酬 / 额外补充',
       target: '酒水、聚餐或额外加餐记这里',
       quick: [
-        { label: '+ 蛋白粉1勺', food: { name: '乳清蛋白粉 1勺', cal: 120, protein: 24, carb: 2, fat: 1.5 } },
-        { label: '+ 干红/威士忌', food: { name: '干红/威士忌 1杯', cal: 120, protein: 0, carb: 3, fat: 0, alcohol: 1 } },
-        { label: '+ 啤酒500ml', food: { name: '啤酒 500ml (1听/瓶)', cal: 215, protein: 2, carb: 18, fat: 0, alcohol: 1 } }
+        { label: '+ 蛋白粉', food: { name: '乳清蛋白粉', cal: 120, protein: 24, carb: 2, fat: 1.5 } },
+        { label: '+ 干红/威士忌', food: { name: '干红/威士忌', cal: 120, protein: 0, carb: 3, fat: 0, alcohol: 1 } },
+        { label: '+ 啤酒', food: { name: '啤酒', cal: 215, protein: 2, carb: 18, fat: 0, alcohol: 1 } }
       ]
     }
   ];
 
   const QUICK_FOODS = [
-    { name: 'Nutri-Brex 1块 (15g)', cal: 53, protein: 1.8, carb: 10, fat: 0.2 },
-    { name: '无糖希腊酸奶 200g', cal: 140, protein: 18, carb: 8, fat: 4 },
-    { name: '普通风味酸奶 150g', cal: 135, protein: 4.5, carb: 19, fat: 4 },
-    { name: '水煮全蛋 1个', cal: 72, protein: 6.3, carb: 0.5, fat: 4.8 },
-    { name: '水煮蛋白 2个', cal: 34, protein: 7.2, carb: 0.5, fat: 0.1 },
-    { name: '乳清蛋白粉 1勺', cal: 120, protein: 24, carb: 2, fat: 1.5 },
-    { name: '鸡胸肉 200g(熟)', cal: 330, protein: 62, carb: 0, fat: 7 },
-    { name: '瘦牛肉 200g(熟)', cal: 360, protein: 54, carb: 0, fat: 15 },
-    { name: '去皮鸡腿 200g(熟)', cal: 370, protein: 52, carb: 0, fat: 16 },
-    { name: '虾仁/鱼肉 250g(熟)', cal: 270, protein: 55, carb: 1, fat: 4 },
-    { name: '米饭 1碗(150g熟)', cal: 175, protein: 4, carb: 39, fat: 0.5 },
-    { name: '杂粮饭/红薯 150g', cal: 150, protein: 4, carb: 33, fat: 0.8 },
-    { name: '炒蔬菜一大盘(少油)', cal: 110, protein: 4, carb: 10, fat: 6 },
-    { name: '咖喱饭(标准一盘)', cal: 780, protein: 24, carb: 105, fat: 28 },
-    { name: '咖喱饭(控油多肉版)', cal: 650, protein: 48, carb: 68, fat: 18 },
-    { name: '水果1个(苹果/橙子)', cal: 85, protein: 0.5, carb: 22, fat: 0.3 },
-    { name: '坚果一小把 15g', cal: 95, protein: 3, carb: 3, fat: 8.5 },
-    { name: '啤酒 500ml (1听/瓶)', cal: 215, protein: 2, carb: 18, fat: 0, alcohol: 1 },
-    { name: '干红/威士忌 1杯', cal: 120, protein: 0, carb: 3, fat: 0, alcohol: 1 }
+    { name: 'Nutri-Brex', cal: 53, protein: 1.8, carb: 10, fat: 0.2 },
+    { name: '无糖希腊酸奶', cal: 140, protein: 18, carb: 8, fat: 4 },
+    { name: '普通风味酸奶', cal: 135, protein: 4.5, carb: 19, fat: 4 },
+    { name: '水煮蛋', cal: 72, protein: 6.3, carb: 0.5, fat: 4.8 },
+    { name: '水煮蛋白', cal: 17, protein: 3.6, carb: 0.2, fat: 0 },
+    { name: '乳清蛋白粉', cal: 120, protein: 24, carb: 2, fat: 1.5 },
+    { name: '鸡胸肉', cal: 330, protein: 62, carb: 0, fat: 7 },
+    { name: '瘦牛肉', cal: 360, protein: 54, carb: 0, fat: 15 },
+    { name: '去皮鸡腿', cal: 370, protein: 52, carb: 0, fat: 16 },
+    { name: '虾仁/鱼肉', cal: 270, protein: 55, carb: 1, fat: 4 },
+    { name: '米饭', cal: 175, protein: 4, carb: 39, fat: 0.5 },
+    { name: '杂粮饭/红薯', cal: 150, protein: 4, carb: 33, fat: 0.8 },
+    { name: '炒蔬菜', cal: 110, protein: 4, carb: 10, fat: 6 },
+    { name: '咖喱饭(标准)', cal: 780, protein: 24, carb: 105, fat: 28 },
+    { name: '咖喱饭(控油多肉)', cal: 650, protein: 48, carb: 68, fat: 18 },
+    { name: '水果', cal: 85, protein: 0.5, carb: 22, fat: 0.3 },
+    { name: '坚果', cal: 95, protein: 3, carb: 3, fat: 8.5 },
+    { name: '啤酒', cal: 215, protein: 2, carb: 18, fat: 0, alcohol: 1 },
+    { name: '干红/威士忌', cal: 120, protein: 0, carb: 3, fat: 0, alcohol: 1 }
   ];
 
   // Built-in branded food lookup library (works offline without any API key)
