@@ -1057,7 +1057,8 @@
   }
 
   const ANATOMY_DEMO_IMAGES = {
-    pull: { src: 'demos/pull.jpg', muscle: '背阔肌 / 大圆肌 / 后束 / 二头', left: '① 悬垂起始', right: '② 拉起顶峰' }
+    pull: { src: 'demos/pull.jpg', muscle: '背阔肌 / 大圆肌 / 后束 / 二头', left: '① 悬垂起始', right: '② 拉起顶峰' },
+    push: { src: 'demos/push.jpg', muscle: '胸大肌 / 三角肌前束 / 三头', left: '① 高位支撑', right: '② 胸贴地面' }
   };
 
   function buildDemoSvg(kind) {
