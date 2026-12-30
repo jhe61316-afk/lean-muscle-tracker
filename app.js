@@ -30,8 +30,8 @@
     dashscope: {
       label: '通义千问 Qwen-VL',
       endpoint: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
-      model: 'qwen-vl-plus',
-      guide: '阿里云百炼国内直连，对中餐/外卖极准！打开 bailian.console.aliyun.com 获取 API Key。'
+      model: 'qwen3-vl-plus',
+      guide: '阿里云百炼国内直连！默认用 qwen3-vl-plus（如你开通了别的视觉模型名，可直接在下方「模型名称」里修改）。'
     },
     siliconflow: {
       label: '硅基流动 SiliconFlow',
@@ -997,7 +997,7 @@
     const preset = AI_PROVIDERS[provider] || AI_PROVIDERS.zhipu;
     const apiKey = (store.settings.aiApiKey || (provider === 'gemini' ? store.settings.geminiKey : '') || '').trim();
     const endpoint = (provider === 'custom' ? store.settings.aiEndpoint : preset.endpoint) || preset.endpoint;
-    const model = (provider === 'custom' ? store.settings.aiModel : preset.model) || preset.model;
+    const model = (store.settings.aiModel || '').trim() || preset.model;
     return { provider, label: preset.label, apiKey, endpoint, model };
   }
 
@@ -1733,15 +1733,20 @@
 
     // Settings Modal
     const modal = document.getElementById('settingsModal');
-    const syncProviderUI = () => {
+    const syncProviderUI = (resetModel = false) => {
       const p = document.getElementById('setAiProvider').value;
       const preset = AI_PROVIDERS[p] || AI_PROVIDERS.zhipu;
       document.getElementById('aiProviderGuide').textContent = preset.guide;
       const isCustom = p === 'custom';
       document.getElementById('aiEndpointField').hidden = !isCustom;
-      document.getElementById('aiModelField').hidden = !isCustom;
+      document.getElementById('aiModelField').hidden = false;
+      const modelInput = document.getElementById('setAiModel');
+      if (resetModel || !modelInput.value.trim()) {
+        modelInput.value = preset.model || '';
+      }
+      modelInput.placeholder = preset.model || '输入模型名称';
     };
-    document.getElementById('setAiProvider').addEventListener('change', syncProviderUI);
+    document.getElementById('setAiProvider').addEventListener('change', () => syncProviderUI(true));
 
     const openSettings = () => {
       document.getElementById('setCalTrain').value = store.settings.calTrain;
