@@ -876,9 +876,9 @@
     document.getElementById('todayScheduleBadge').textContent = ws.workout.label;
     document.getElementById('todayDayLabel').textContent = `${weekdayName(currentDate)}${currentDate === todayStr() ? ' · 今天' : ''}`;
     document.getElementById('heroGreeting').textContent =
-      pct >= 90 ? '状态拉满，稳稳薄肌节奏！' :
+      pct >= 90 ? 'SHRED 状态拉满，稳稳出线条！' :
       pct >= 50 ? '推进得不错，补齐关键缺口即可' :
-      '今天的薄肌节奏，从蛋白和负重开始';
+      '今天的 SHRED 节奏，从蛋白和负重开始';
 
     document.getElementById('heroSubtitle').textContent =
       `${ws.workout.label} · 热量目标 ${t.cal} kcal · 蛋白目标 ${t.protein} g`;

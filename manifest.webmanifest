@@ -1,7 +1,7 @@
 {
-  "name": "薄肌打卡台",
-  "short_name": "薄肌打卡",
-  "description": "190cm / 40岁 专属训练与饮食打卡助手",
+  "name": "SHRED",
+  "short_name": "SHRED",
+  "description": "190cm / 40岁 专属训练与饮食助手",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",
