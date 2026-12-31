@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shred-pwa-v54';
+const CACHE_NAME = 'shred-pwa-v55';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
